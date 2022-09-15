@@ -7,5 +7,13 @@ MaxCol=10
 Matrice=[[0]*MaxLig for loup in range(MaxCol)]
 
 def afficherMatrice(M):
-    for i in range(MaxCol):
-        print(Matrice[i])
+    for i in Matrice:
+        print(i)
+
+Matrice[3][4]=1
+Matrice[3][5]=1
+Matrice[3][6]=1
+
+for i in range(MaxLig):
+    for j in range(MaxCol):
+        if 
