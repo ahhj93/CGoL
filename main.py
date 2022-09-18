@@ -147,3 +147,10 @@ def evolution(Grille):
             dico_voisines[(lig,col)]=nombreVoisinsVivants(lig,col)
     
     redessinerGrille(Grille)
+
+afficherGrille(Grille)
+Grille2=evolution(Grille)
+
+while Grille!=Grille2:
+    evolution(Grille)
+    afficherGrille(Grille)
