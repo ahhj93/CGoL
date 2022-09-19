@@ -17,96 +17,97 @@ def afficherGrille(M):
         print(col)
 
 def nombreVoisinsVivants(x,y):
-    col=y
-    lig=x
     voisin=0
 
     # Coin haut gauche
-    if col==0 and lig==0:
-        for i in range(col,col+2):
-            for j in range(lig,lig+2):
+    if y==0 and x==0:
+        for i in range(x,x+2):
+            for j in range(y,y+2):
                 if Grille[i][j]==1:
                     voisin+=1
     
     # Coin haut droite
-    elif col==0 and lig==MaxLig-1:
-        for i in range(col,col+2):
-            for j in range(lig-1,lig+1):
+    elif y==0 and x==MaxLig-1:
+        for i in range(x-1,x+1):
+            for j in range(y,y+2):
                 if Grille[i][j]==1:
                     voisin+=1
     
     # Coin bas gauche
-    elif col==MaxCol-1 and lig==0:
-        for i in range(col-1,col+1):
-            for j in range(lig,lig+2):
+    elif y==MaxCol-1 and x==0:
+        for i in range(x,x+2):
+            for j in range(y-1,y+1):
                 if Grille[i][j]==1:
                     voisin+=1
 
     # Coin bas droite
-    elif col==MaxCol-1 and lig==MaxLig-1:
-        for i in range(col-1,col+1):
-            for j in range(lig-1,lig+1):
+    elif y==MaxCol-1 and x==MaxLig-1:
+        for i in range(x-1,x+1):
+            for j in range(y-1,y+1):
                 if Grille[i][j]==1:
                     voisin+=1
 
     # Bord haut
-    elif lig==0:
-        for i in range(col,col+2):
-            for j in range(lig-1,lig+2):
+    elif x==0:
+        for i in range(x-1,x+2):
+            for j in range(y,y+2):
                 if Grille[i][j]==1:
                     voisin+=1
 
     # Bord bas
-    elif col==MaxCol-1:
-        for i in range(col-1,col+1):
-            for j in range(lig-1,lig+2):
+    elif y==MaxCol-1:
+        for i in range(x-1,x+2):
+            for j in range(y-1,y+1):
                 if Grille[i][j]==1:
                     voisin+=1
     
     # Bord gauche
-    elif lig==0:
-        for i in range(col-1,col+2):
-            for j in range(lig,lig+2):
+    elif x==0:
+        for i in range(x,x+2):
+            for j in range(y-1,y+2):
                 if Grille[i][j]==1:
                     voisin+=1
     
     # Bord droite
-    elif lig==MaxLig-1:
-        for i in range(col-1,col+2):
-            for j in range(lig-1,lig+1):
+    elif x==MaxLig-1:
+        for i in range(x-1,x+1):
+            for j in range(y-1,y+2):
                 if Grille[i][j]==1:
                     voisin+=1
 
     # Autre
     else:
-        for i in range(col-1,col+2):
-            for j in range(lig-1,lig+2):
+        for i in range(x-1,x+2):
+            for j in range(y-1,y+2):
                 if Grille[i][j]==1:
                     voisin+=1
     
-    voisin-=1
+    if Grille[x][y]==1:
+        voisin-=1
             
     return voisin
 
 def redessinerGrille(Grille):
-    for col in range(MaxCol):
-        for lig in range(MaxLig):
-            if Grille[col][lig]==0 and nombreVoisinsVivants(col,lig)==3:
-                Grille[col][lig]=1
-                    
-            elif nombreVoisinsVivants(col,lig)>3:
-                Grille[col][col]=0
+    for x in range(MaxCol):
+        for y in range(MaxLig):
+            if Grille[x][y]==0 and nombreVoisinsVivants(x,y)==3:
+                Grille[x][y]=1
+             
+            elif Grille[x][y]==1 and (nombreVoisinsVivants(x,y)>3 or nombreVoisinsVivants(x,y)<1):
+                Grille[x][y]=0
+            
+    
+    afficherGrille(Grille)
     
 def evolution(Grille):
-    for col in range(MaxCol):
-        for lig in range(MaxLig):
-            dico_voisines[(lig,col)]=nombreVoisinsVivants(lig,col)
+    for y in range(MaxCol):
+        for x in range(MaxLig):
+            dico_voisines[(x,y)]=nombreVoisinsVivants(x,y)
     
     redessinerGrille(Grille)
+    
 
 afficherGrille(Grille)
-Grille2=evolution(Grille)
+redessinerGrille(Grille)
 
-while Grille!=Grille2:
-    evolution(Grille)
-    afficherGrille(Grille)
+print(nombreVoisinsVivants(2,6))
