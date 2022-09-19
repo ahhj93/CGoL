@@ -23,112 +23,68 @@ def nombreVoisinsVivants(x,y):
 
     # Coin haut gauche
     if col==0 and lig==0:
-        if Grille[col][lig+1]==1:
-            voisin+=1
-        if Grille[col+1][lig]==1:
-            voisin+=1
-        if Grille[col+1][lig+1]==1:
-            voisin+=1
+        for i in range(col,col+2):
+            for j in range(lig,lig+2):
+                if Grille[i][j]==1:
+                    voisin+=1
     
     # Coin haut droite
     elif col==0 and lig==MaxLig-1:
-        if Grille[col][lig-1]==1:
-            voisin+=1
-        if Grille[col+1][lig-1]==1:
-            voisin+=1
-        if Grille[col+1][lig]==1:
-            voisin+=1
+        for i in range(col,col+2):
+            for j in range(lig-1,lig+1):
+                if Grille[i][j]==1:
+                    voisin+=1
     
     # Coin bas gauche
     elif col==MaxCol-1 and lig==0:
-        if Grille[col-1][lig]==1:
-            voisin+=1
-        if Grille[col-1][lig+1]==1:
-            voisin+=1
-        if Grille[col][lig]==1:
-            voisin+=1
+        for i in range(col-1,col+1):
+            for j in range(lig,lig+2):
+                if Grille[i][j]==1:
+                    voisin+=1
 
     # Coin bas droite
     elif col==MaxCol-1 and lig==MaxLig-1:
-        if Grille[col-col][lig-1]==1:
-            voisin+=1
-        if Grille[col-1][lig]==1:
-            voisin+=1
-        if Grille[col][lig-1]==1:
-            voisin+=1
+        for i in range(col-1,col+1):
+            for j in range(lig-1,lig+1):
+                if Grille[i][j]==1:
+                    voisin+=1
 
     # Bord haut
     elif lig==0:
-        if Grille[col][lig-1]==1:
-            voisin+=1
-        if Grille[col][lig+1]==1:
-            voisin+=1
-        if Grille[col-1][lig-1]==1:
-            voisin+=1
-        if Grille[col-1][lig]==1:
-            voisin+=1
-        if Grille[col-1][lig+1]==1:
-            voisin+=1
+        for i in range(col,col+2):
+            for j in range(lig-1,lig+2):
+                if Grille[i][j]==1:
+                    voisin+=1
 
     # Bord bas
     elif col==MaxCol-1:
-        if Grille[col+1][lig-1]:
-            voisin+=1
-        if Grille[col+1][lig]:
-            voisin+=1
-        if Grille[col+1][lig-1]:
-            voisin+=1
-        if Grille[col][lig-1]:
-            voisin+=1
-        if Grille[col][lig+1]:
-            voisin+=1
+        for i in range(col-1,col+1):
+            for j in range(lig-1,lig+2):
+                if Grille[i][j]==1:
+                    voisin+=1
     
     # Bord gauche
     elif lig==0:
-        if Grille[col-1][lig]==1:
-            voisin+=1
-        if Grille[col-1][lig+1]==1:
-            voisin+=1
-        if Grille[col][lig+1]==1:
-            voisin+=1
-        if Grille[col-1][lig]==1:
-            voisin+=1
-        if Grille[col-1][lig+1]==1:
-            voisin+=1
+        for i in range(col-1,col+2):
+            for j in range(lig,lig+2):
+                if Grille[i][j]==1:
+                    voisin+=1
     
     # Bord droite
     elif lig==MaxLig-1:
-        if Grille[col-1][lig-1]==1:
-            voisin+=1
-        if Grille[col-1][lig]==1:
-            voisin+=1
-        if Grille[col][lig-1]==1:
-            voisin+=1
-        if Grille[col+1][lig-1]==1:
-            voisin+=1
-        if Grille[col+1][lig]==1:
-            voisin+=1
+        for i in range(col-1,col+2):
+            for j in range(lig-1,lig+1):
+                if Grille[i][j]==1:
+                    voisin+=1
 
     # Autre
     else:
-        if Grille[col-1][lig-1]==1:
-            voisin+=1
-        if Grille[col-1][lig]==1:
-            voisin+=1
-        if Grille[col-1][lig+1]==1:
-            voisin+=1
-        if Grille[col][lig-1]==1:
-            voisin+=1
-        if Grille[col][lig]==1:
-            voisin+=1
-        if Grille[col][lig+1]==1:
-            voisin+=1
-        if Grille[col+1][lig-1]==1:
-            voisin+=1
-        if Grille[col+1][lig]==1:
-            voisin+=1
-        if Grille[col+1][lig+1]==1:
-            voisin+=1
+        for i in range(col-1,col+2):
+            for j in range(lig-1,lig+2):
+                if Grille[i][j]==1:
+                    voisin+=1
+    
+    voisin-=1
             
     return voisin
 
