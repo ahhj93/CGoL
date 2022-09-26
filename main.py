@@ -1,6 +1,8 @@
 # Vivante = 1/noir 
 # Morte = 0/blanc
 
+import copy
+
 MaxLig=10
 MaxCol=10
 
@@ -13,7 +15,7 @@ Grille[3][6]=1
 dico_voisines={}
 
 def afficherGrille(M):
-    for col in Grille:
+    for col in M:
         print(col)
 
 def nombreVoisinsVivants(x,y):
@@ -87,17 +89,16 @@ def nombreVoisinsVivants(x,y):
         
     return voisin
 
-def redessinerGrille(Grille):
-    for x in range(MaxLig):
-        for y in range(MaxCol):
-            if Grille[y][x]==0 and nombreVoisinsVivants(x,y)==3:
-                Grille[y][x]=1
+def redessinerGrille(M):
+    for y in range(MaxCol):
+        for x in range(MaxLig):
+            if M[y][x]==0 and nombreVoisinsVivants(x,y)==3:
+                M[y][x]=1
              
-            elif Grille[y][x]==1 and (nombreVoisinsVivants(x,y)>3 or nombreVoisinsVivants(x,y)<1):
-                Grille[y][x]=0
-            
+            elif M[y][x]==1 and (nombreVoisinsVivants(x,y)>3 or nombreVoisinsVivants(x,y)<1):
+                M[y][x]=0
     
-    afficherGrille(Grille)
+    afficherGrille(M)
     
 def evolution(Grille):
     for y in range(MaxCol):
@@ -109,4 +110,3 @@ def evolution(Grille):
 
 afficherGrille(Grille)
 evolution(Grille)
-print(nombreVoisinsVivants(6,3))
