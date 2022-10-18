@@ -1,4 +1,4 @@
-import time
+import tkinter as tk
 # Vivante = 1/noir
 # Morte = 0/blanc
 
@@ -42,19 +42,21 @@ def evolution(Grille):
     redessinerGrille(Grille)
 
 def main():
-    afficherGrille(Grille)
-    evolution(Grille)
-    print(" ")
-    afficherGrille(Grille)
+    boucle()
 
 
 def boucle():
-    while True:
-        evolution(Grille)
-        afficherGrille(Grille)
-        time.sleep(1)
+    evolution(Grille)
+    afficherGrille(Grille)
+    fenetre.after(1000,boucle)
+
+fenetre = tk.Tk()
+fenetre.title("Jeu de la vie")
+fenetre.geometry("500x500")
+fenetre.after(1000,boucle)
+fenetre.mainloop()
+
 main()
-boucle()
 
 
 #Je ne sais pas si c'est la bonne façon de faire, mais ça marche.
