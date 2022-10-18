@@ -47,4 +47,14 @@ def main():
     print(" ")
     afficherGrille(Grille)
 
+
+def boucle():
+    while True:
+        evolution(Grille)
+        afficherGrille(Grille)
+        time.sleep(1)
 main()
+boucle()
+
+
+#Je ne sais pas si c'est la bonne façon de faire, mais ça marche.
