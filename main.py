@@ -41,6 +41,12 @@ class Grille:
         for ligne in self.cellules:
             print([1 if cellule.vivante else 0 for cellule in ligne])
 
+    def placer_pattern(self, positions):
+        self.initialiser()
+        for ligne, col in positions:
+            if 0 <= ligne < self.lignes and 0 <= col < self.colonnes:
+                self.cellules[ligne][col].vivante = True
+
     def nombreVoisinsVivants(self, x, y):
         nb = 0
         for ligne in range(x - 1, x + 2):
