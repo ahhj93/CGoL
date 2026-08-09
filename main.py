@@ -56,7 +56,11 @@ fenetre.geometry("500x500")
 fenetre.after(1000,boucle)
 fenetre.mainloop()
 
-main()
+if __name__ == "__main__":
+    fenetre = tk.Tk()
+    fenetre.title("Jeu de la vie")
+    fenetre.geometry("500x500")
+    fenetre.after(1000,boucle)
+    fenetre.mainloop()
 
-
-#Je ne sais pas si c'est la bonne façon de faire, mais ça marche.
+    main()
