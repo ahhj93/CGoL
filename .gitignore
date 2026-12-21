@@ -3,3 +3,6 @@ graphify-out/
 
 # Python bytecode
 __pycache__/
+
+# Built executable (PyInstaller)
+dist/
