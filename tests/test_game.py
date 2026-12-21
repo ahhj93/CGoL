@@ -1,0 +1,91 @@
+"""Tests of the rules, the grid and the files.
+
+Run "python -m unittest discover tests" from the project folder.
+"""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
+
+from files import load_grid, save_grid
+from grid import Grid
+from patterns import PATTERNS, centre_pattern
+from rules import next_state
+
+
+def evolve_pattern(name: str, generations: int) -> tuple[Grid, set[tuple[int, int]]]:
+    """Return a 25 x 25 grid after some generations, and its starting cells."""
+    grid: Grid = Grid(500, 500, 20).load_pattern(name)
+    start: set[tuple[int, int]] = set(grid.live_positions())
+    for _ in range(generations):
+        grid.evolve()
+    return grid, start
+
+
+class RulesTest(unittest.TestCase):
+    def test_live_cell_survives_with_two_or_three_neighbours(self) -> None:
+        survivors: list[int] = [n for n in range(9) if next_state(1, n) == 1]
+        self.assertEqual(survivors, [2, 3])
+
+    def test_dead_cell_is_born_with_three_neighbours(self) -> None:
+        births: list[int] = [n for n in range(9) if next_state(0, n) == 1]
+        self.assertEqual(births, [3])
+
+
+class GridTest(unittest.TestCase):
+    def test_still_lifes_and_oscillators_come_back(self) -> None:
+        periods: dict[str, int] = {
+            "Block": 1,
+            "Beehive": 1,
+            "Blinker": 2,
+            "Toad": 2,
+            "Beacon": 2,
+            "Pulsar": 3,
+            "Pentadecathlon": 15,
+        }
+        for name, period in periods.items():
+            with self.subTest(pattern=name):
+                grid, start = evolve_pattern(name, period)
+                self.assertEqual(set(grid.live_positions()), start)
+
+    def test_glider_moves_one_cell_diagonally(self) -> None:
+        grid, start = evolve_pattern("Glider", 4)
+        moved: set[tuple[int, int]] = {(row + 1, col + 1) for row, col in start}
+        self.assertEqual(set(grid.live_positions()), moved)
+
+    def test_cells_beyond_the_edges_are_dead(self) -> None:
+        grid: Grid = Grid(60, 60, 20)
+        grid.place_pattern([(0, 0), (0, 1), (0, 2)])
+        self.assertEqual(grid.evolve().live_positions(), [(0, 1), (1, 1)])
+
+    def test_pattern_larger_than_the_grid_is_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            centre_pattern(PATTERNS["Pulsar"], 5, 5)
+
+
+class FilesTest(unittest.TestCase):
+    def setUp(self) -> None:
+        folder: tempfile.TemporaryDirectory[str] = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path: Path = Path(folder.name) / "grid.txt"
+
+    def test_saved_grid_can_be_loaded(self) -> None:
+        grid: Grid = Grid(200, 200, 20).load_pattern("Glider")
+        save_grid(grid, str(self.path))
+        loaded: Grid = load_grid(str(self.path))
+        self.assertEqual(loaded.rows, 10)
+        self.assertEqual(loaded.live_positions(), grid.live_positions())
+
+    def test_invalid_files_are_refused(self) -> None:
+        for content in ("", "a\n", "0\n", "501\n", "5 5\n", "5\n1\n", "5\n5 0\n"):
+            with self.subTest(content=content):
+                self.path.write_text(content, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_grid(str(self.path))
+
+
+if __name__ == "__main__":
+    unittest.main()
