@@ -1,6 +1,5 @@
-"""Cells and grid of the graphical version."""
+"""Cells and grid of the game."""
 
-from console import print_grid
 from patterns import PATTERNS, centre_pattern
 from rules import next_state
 from settings import ALIVE_COLOUR, DEAD_COLOUR
@@ -130,10 +129,6 @@ class Grid:
         """
         self.place_pattern(centre_pattern(PATTERNS[name], self.rows, self.columns))
         return self
-
-    def display(self):
-        """Print the grid in the console as 0s and 1s."""
-        print_grid([[cell.state for cell in row] for row in self.cells])
 
     def place_pattern(self, positions):
         """Replace the live cells of the grid.

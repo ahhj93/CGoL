@@ -1,4 +1,5 @@
-"""Rules of the Game of Life, shared by the console and graphical versions."""
+"""Rules of the Game of Life."""
+
 
 def next_state(state, neighbours):
     """Return the next state of a cell from its number of live neighbours.

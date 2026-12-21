@@ -1,4 +1,4 @@
-"""Graphical version: the window, its buttons and its menus."""
+"""The window, its buttons and its menus."""
 
 import random
 import tkinter as tk

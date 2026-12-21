@@ -23,12 +23,6 @@ python src/main.py
 
 The window opens on an empty 25 × 25 grid. Click a few cells, or pick a pattern from the `Patterns` menu, then click `Start`.
 
-There is also a console version, without the graphical interface. It prints the first generations of a blinker as 0s and 1s:
-
-```
-python src/main.py console
-```
-
 ## Controls
 
 | Control         | Effect                                                            |
@@ -91,16 +85,15 @@ The window does not grow with the grid: if you make the grid bigger, increase th
 
 The code is in the `src` folder:
 
-| File          | Contents                                                                                      |
-|---------------|-----------------------------------------------------------------------------------------------|
-| `main.py`     | Entry point: starts the graphical or the console version                                      |
-| `settings.py` | Constants: grid size, colours, delays                                                         |
-| `patterns.py` | Ready-made patterns, and `centre_pattern` to place them                                       |
-| `rules.py`    | `next_state`: the rules of the game, shared by both versions                                  |
-| `console.py`  | Console version: functions working on a table of 0s and 1s, such as `evolve` and `print_grid` |
-| `grid.py`     | The `Cell` and `Grid` classes, and `draw_grid`                                                |
-| `files.py`    | `load_grid` and `save_grid`                                                                   |
-| `gui.py`      | The window, its buttons and its menus                                                         |
+| File          | Contents                                                |
+|---------------|---------------------------------------------------------|
+| `main.py`     | Entry point: opens the window                           |
+| `settings.py` | Constants: grid size, colours, delays                   |
+| `patterns.py` | Ready-made patterns, and `centre_pattern` to place them |
+| `rules.py`    | `next_state`: the rules of the game                     |
+| `grid.py`     | The `Cell` and `Grid` classes, and `draw_grid`          |
+| `files.py`    | `load_grid` and `save_grid`                             |
+| `gui.py`      | The window, its buttons and its menus                   |
 
 ## Contributing
 
