@@ -1,0 +1,5 @@
+# Graphify output (regenerate with: graphify update .)
+graphify-out/
+
+# Python bytecode
+__pycache__/
