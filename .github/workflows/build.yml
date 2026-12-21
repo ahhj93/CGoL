@@ -135,12 +135,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # --network host: name resolution can fail on the network of the container
       - name: Build and check that the window opens
         run: |
-          docker run --rm -i --platform linux/386 -e DEBIAN_FRONTEND=noninteractive \
-            -v "$PWD:/project" -w /project \
+          docker run --rm -i --platform linux/386 --network host \
+            -e DEBIAN_FRONTEND=noninteractive -v "$PWD:/project" -w /project \
             i386/debian:12 bash -e <<'SCRIPT'
-          apt-get update
+          echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+          apt-get -o APT::Update::Error-Mode=any update
           apt-get install -y --no-install-recommends \
             binutils libpython3.11 python3-tk python3-venv xauth xdotool xvfb < /dev/null
           python3 -m venv /venv
