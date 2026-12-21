@@ -40,6 +40,13 @@ jobs:
             os: ubuntu-22.04
             arch: x64
             file: GameOfLife-linux-x64.tar.gz
+          # GitHub has no 32-bit Python for Linux: this build runs in a 32-bit
+          # Debian container, with the Python of Debian. Not on ubuntu-latest:
+          # its Docker 29 blocks the network of 32-bit programs.
+          - name: linux-x86
+            os: ubuntu-24.04
+            container: i386/debian:12
+            file: GameOfLife-linux-x86.tar.gz
           - name: linux-arm64
             os: ubuntu-22.04-arm
             arch: arm64
@@ -59,21 +66,24 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
+        if: ${{ !matrix.container }}
         with:
           python-version: "3.14"
           architecture: ${{ matrix.arch }}
 
       - name: Install Tk and a virtual display
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && !matrix.container
         run: |
           sudo apt-get update
           sudo apt-get install -y tk xvfb xdotool
 
       - name: Install PyInstaller
+        if: ${{ !matrix.container }}
         run: python -m pip install pyinstaller==6.22.3
 
       # macOS needs an application folder (.app), the others a single file
       - name: Build
+        if: ${{ !matrix.container }}
         run: >
           python -m PyInstaller --noconfirm --windowed
           ${{ runner.os == 'macOS' && '--onedir' || '--onefile' }}
@@ -93,7 +103,7 @@ jobs:
           exit 1
 
       - name: Check that the window opens (Linux)
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && !matrix.container
         run: |
           xvfb-run -a bash -c '
             dist/GameOfLife &
@@ -106,6 +116,24 @@ jobs:
           dist/GameOfLife.app/Contents/MacOS/GameOfLife &
           sleep 10
           kill $!
+
+      - name: Build and check that the window opens (container)
+        if: ${{ matrix.container }}
+        run: |
+          docker run --rm -i --platform linux/386 -e DEBIAN_FRONTEND=noninteractive \
+            -v "$PWD:/project" -w /project ${{ matrix.container }} bash -e <<'SCRIPT'
+          apt-get -o APT::Update::Error-Mode=any update
+          apt-get install -y --no-install-recommends \
+            binutils libpython3.11 python3-tk python3-venv xauth xdotool xvfb < /dev/null
+          python3 -m venv /venv
+          /venv/bin/pip install pyinstaller==6.22.3
+          /venv/bin/pyinstaller --noconfirm --windowed --onefile \
+            --name GameOfLife src/main.py
+          xvfb-run -a bash -c '
+            dist/GameOfLife &
+            timeout 30 xdotool search --sync --onlyvisible --name "^Game of Life$"
+          ' < /dev/null
+          SCRIPT
 
       - name: Package
         env:
@@ -124,49 +152,9 @@ jobs:
           path: ${{ matrix.file }}
           if-no-files-found: error
 
-  # GitHub has no 32-bit Linux machine and no 32-bit Python for Linux, so this
-  # build runs in a 32-bit Debian container, with the Python of Debian
-  build-linux-x86:
-    name: linux-x86
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      FILE: GameOfLife-linux-x86.tar.gz
-    steps:
-      - uses: actions/checkout@v7
-
-      # --network host: name resolution can fail on the network of the container
-      - name: Build and check that the window opens
-        run: |
-          docker run --rm -i --platform linux/386 --network host \
-            -e DEBIAN_FRONTEND=noninteractive -v "$PWD:/project" -w /project \
-            i386/debian:12 bash -e <<'SCRIPT'
-          echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
-          apt-get -o APT::Update::Error-Mode=any update
-          apt-get install -y --no-install-recommends \
-            binutils libpython3.11 python3-tk python3-venv xauth xdotool xvfb < /dev/null
-          python3 -m venv /venv
-          /venv/bin/pip install pyinstaller==6.22.3
-          /venv/bin/pyinstaller --noconfirm --windowed --onefile \
-            --name GameOfLife src/main.py
-          xvfb-run -a bash -c '
-            dist/GameOfLife &
-            timeout 30 xdotool search --sync --onlyvisible --name "^Game of Life$"
-          ' < /dev/null
-          SCRIPT
-
-      - name: Package
-        run: tar -czf "$FILE" -C dist GameOfLife
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: linux-x86
-          path: ${{ env.FILE }}
-          if-no-files-found: error
-
   release:
     name: Publish the release
-    needs: [build, build-linux-x86]
+    needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
