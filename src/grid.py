@@ -1,3 +1,5 @@
+"""Cells and grid of the graphical version."""
+
 from console import print_grid
 from patterns import PATTERNS, centre_pattern
 from rules import next_state
@@ -5,16 +7,28 @@ from settings import ALIVE_COLOUR, DEAD_COLOUR
 
 
 class Cell:
+    """One cell of the grid.
+
+    Attributes:
+        state: 1 if the cell is alive, 0 if it is dead.
+        position: (x, y) coordinates of the top-left corner, in pixels.
+        size: Length of a side, in pixels.
+        rectangle: Id of the square drawn on the canvas, None before drawing.
+    """
+
     def __init__(self, position, size, state=0):
+        """Create a cell, dead by default and not drawn yet."""
         self.state = state  # 1: alive, 0: dead
         self.position = position  # (x, y) coordinates of the top-left corner
         self.size = size
         self.rectangle = None  # id of the square drawn on the canvas
 
     def colour(self):
+        """Return the colour that matches the state of the cell."""
         return ALIVE_COLOUR if self.state == 1 else DEAD_COLOUR
 
     def draw(self, canvas):
+        """Draw the cell on the canvas, or update its square if it already exists."""
         colour = self.colour()
         # On very small cells, a gray outline would hide the colour
         outline = "gray" if self.size > 3 else colour
@@ -32,6 +46,7 @@ class Cell:
             canvas.itemconfig(self.rectangle, fill=colour, outline=outline)
 
     def count_live_neighbours(self, grid):
+        """Return the number of live neighbours of the cell in the given Grid."""
         x, y = self.position
         cell_row = y // self.size
         cell_col = x // self.size
@@ -49,7 +64,22 @@ class Cell:
 
 
 class Grid:
+    """The whole grid: its cells, their evolution and mouse clicks.
+
+    Attributes:
+        width: Width of the grid, in pixels.
+        height: Height of the grid, in pixels.
+        cell_size: Length of a side of a cell, in pixels.
+        rows: Number of rows.
+        columns: Number of columns.
+        canvas: Canvas showing the grid, None until draw_grid is called.
+        cells: Table of Cell objects, indexed by row then column.
+        neighbour_counts: Number of live neighbours of each (row, column).
+        colours: Colour of each (row, column).
+    """
+
     def __init__(self, width, height, cell_size):
+        """Create a grid of dead cells from its dimensions in pixels."""
         self.width = width
         self.height = height
         self.cell_size = cell_size
@@ -81,24 +111,44 @@ class Grid:
                 cell.draw(self.canvas)
 
     def clear(self):
+        """Kill all the cells."""
         for row in range(self.rows):
             for col in range(self.columns):
                 self.set_state(row, col, 0)
 
     def load_pattern(self, name="Blinker"):
+        """Replace the grid with a ready-made pattern, placed in the centre.
+
+        Args:
+            name: Name of the pattern, a key of PATTERNS.
+
+        Returns:
+            The grid itself.
+
+        Raises:
+            ValueError: If the pattern is larger than the grid.
+        """
         self.place_pattern(centre_pattern(PATTERNS[name], self.rows, self.columns))
         return self
 
     def display(self):
+        """Print the grid in the console as 0s and 1s."""
         print_grid([[cell.state for cell in row] for row in self.cells])
 
     def place_pattern(self, positions):
+        """Replace the live cells of the grid.
+
+        Args:
+            positions: (row, column) positions of the live cells. Positions
+                outside the grid are ignored.
+        """
         self.clear()
         for row, col in positions:
             if 0 <= row < self.rows and 0 <= col < self.columns:
                 self.set_state(row, col, 1)
 
     def live_positions(self):
+        """Return the (row, column) positions of the live cells."""
         return [
             (row, col)
             for row in range(self.rows)
@@ -116,6 +166,7 @@ class Grid:
                 )
 
     def evolve(self):
+        """Move the grid one generation on and return it."""
         for row in range(self.rows):
             for col in range(self.columns):
                 cell = self.cells[row][col]
@@ -132,7 +183,7 @@ class Grid:
 
 
 def draw_grid(canvas, grid):
-    """Draw the whole grid on the canvas and attach the grid to it."""
+    """Draw the whole grid on the canvas and attach the canvas to it."""
     canvas.delete("all")
     # + 1 pixel to show the lines of the right and bottom edges
     canvas.config(width=grid.width + 1, height=grid.height + 1)

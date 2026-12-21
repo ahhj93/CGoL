@@ -1,5 +1,7 @@
-# Console version, without the graphical interface
-# The grid is a two-dimensional table of 0s and 1s.
+"""Console version, without the graphical interface.
+
+The grid is a two-dimensional table of 0s (dead) and 1s (alive).
+"""
 
 from patterns import PATTERNS, centre_pattern
 from rules import next_state
@@ -10,11 +12,21 @@ neighbour_counts = {}
 
 
 def create_empty_grid():
+    """Return a table of ROWS x COLUMNS dead cells."""
     return [[0 for _ in range(COLUMNS)] for _ in range(ROWS)]
 
 
 def count_live_neighbours(grid, x, y):
-    """Count the live neighbours of the cell at row x and column y."""
+    """Count the live neighbours of a cell.
+
+    Args:
+        grid: Table of 0s and 1s.
+        x: Row of the cell.
+        y: Column of the cell.
+
+    Returns:
+        The number of live neighbours, from 0 to 8.
+    """
     count = 0
     for row in range(x - 1, x + 2):
         for col in range(y - 1, y + 2):
@@ -29,7 +41,13 @@ def count_live_neighbours(grid, x, y):
 
 
 def apply_rules(grid):
-    """Update the grid with the rules, based on neighbour_counts (see evolve)."""
+    """Update the grid in place with the rules of the game.
+
+    The neighbours must already be counted in neighbour_counts (see evolve).
+
+    Args:
+        grid: Table of 0s and 1s, modified in place.
+    """
     for row in range(len(grid)):
         for col in range(len(grid[row])):
             neighbours = neighbour_counts[(row, col)]
@@ -37,7 +55,15 @@ def apply_rules(grid):
 
 
 def evolve(grid):
-    """Fill neighbour_counts, move the grid one generation on and return it."""
+    """Move the grid one generation on.
+
+    Args:
+        grid: Table of 0s and 1s, modified in place.
+
+    Returns:
+        The same grid, after the update.
+    """
+    # Count every neighbour first: changing cells on the way would skew the counts
     neighbour_counts.clear()
     for row in range(len(grid)):
         for col in range(len(grid[row])):
@@ -47,11 +73,17 @@ def evolve(grid):
 
 
 def print_grid(grid):
+    """Print the grid, one row per line."""
     for row in grid:
         print(row)
 
 
 def main_console(generations=4):
+    """Print the first generations of a blinker.
+
+    Args:
+        generations: Number of generations to compute after the first one.
+    """
     grid = create_empty_grid()
     for row, col in centre_pattern(PATTERNS["Blinker"], ROWS, COLUMNS):
         grid[row][col] = 1

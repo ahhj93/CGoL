@@ -1,3 +1,5 @@
+"""Graphical version: the window, its buttons and its menus."""
+
 import random
 import tkinter as tk
 from tkinter import filedialog, messagebox
@@ -18,10 +20,12 @@ from settings import (
 
 
 def main():
+    """Build the window, connect its controls and run the program."""
     window = tk.Tk()
     window.title("Game of Life")
     window.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
 
+    # Buttons
     controls = tk.Frame(window)
     controls.pack(side=tk.TOP, pady=6)
 
@@ -46,6 +50,7 @@ def main():
     btn_quit = tk.Button(controls, text="Quit", width=8, command=window.destroy)
     btn_quit.pack(side=tk.LEFT, padx=4)
 
+    # Generation number and delay slider
     info = tk.Frame(window)
     info.pack(side=tk.TOP)
 
@@ -63,9 +68,11 @@ def main():
     delay_scale.set(DELAY_MS)
     delay_scale.pack(side=tk.LEFT, padx=6)
 
+    # Drawing area
     canvas = tk.Canvas(window, highlightthickness=0)
     canvas.pack(pady=4)
 
+    # State of the simulation, shared by the functions below
     grid = Grid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE)
     starting_cells = []  # live cells at generation 0, for "Reset"
     generation = 0
@@ -73,11 +80,13 @@ def main():
     next_loop = None  # id of the next scheduled call to loop, None when stopped
 
     def set_generation(number):
+        """Change the generation number and its label."""
         nonlocal generation
         generation = number
         label_generation.config(text=f"Generation: {generation}")
 
     def advance():
+        """Move one generation on, saving the starting grid if needed."""
         nonlocal starting_cells
         if generation == 0:
             starting_cells = grid.live_positions()
@@ -85,31 +94,37 @@ def main():
         set_generation(generation + 1)
 
     def loop():
+        """Advance, then schedule the next generation."""
         nonlocal next_loop
         advance()
         next_loop = window.after(delay_ms, loop)
 
     def start():
+        """Start the simulation unless it is already running."""
         if next_loop is None:
             loop()
 
     def stop():
+        """Stop the simulation if it is running."""
         nonlocal next_loop
         if next_loop is not None:
             window.after_cancel(next_loop)
             next_loop = None
 
     def step():
+        """Stop the simulation and advance by one generation."""
         stop()
         advance()
 
     def reset_grid():
+        """Go back to the starting grid (generation 0)."""
         stop()
         if generation > 0:
             grid.place_pattern(starting_cells)
             set_generation(0)
 
     def randomize_grid():
+        """Give each cell a random state."""
         stop()
         for row in range(grid.rows):
             for col in range(grid.columns):
@@ -117,11 +132,13 @@ def main():
         set_generation(0)
 
     def clear_grid():
+        """Kill all the cells and go back to generation 0."""
         stop()
         grid.clear()
         set_generation(0)
 
     def choose_pattern(name):
+        """Replace the grid with a pattern, or show an error if it is too large."""
         stop()
         try:
             grid.load_pattern(name)
@@ -131,6 +148,7 @@ def main():
         set_generation(0)
 
     def load():
+        """Ask for a file and show the grid it contains."""
         nonlocal grid
         stop()
         filename = filedialog.askopenfilename(
@@ -147,6 +165,7 @@ def main():
         set_generation(0)
 
     def save():
+        """Ask for a file and save the grid in it."""
         stop()
         filename = filedialog.asksaveasfilename(
             title="Save the grid",
@@ -162,13 +181,16 @@ def main():
             messagebox.showerror("Cannot save grid", str(error))
 
     def update_delay(_=None):
+        """Read the delay chosen on the slider."""
         nonlocal delay_ms
         delay_ms = delay_scale.get()
 
     def click(event):
+        """Stop the simulation and toggle the clicked cell."""
         stop()
         grid.on_click(event)
 
+    # Menus
     menu_bar = tk.Menu(window)
     file_menu = tk.Menu(menu_bar, tearoff=False)
     file_menu.add_command(label="Load...", command=load)
@@ -176,12 +198,14 @@ def main():
     menu_bar.add_cascade(label="File", menu=file_menu)
     patterns_menu = tk.Menu(menu_bar, tearoff=False)
     for name in PATTERNS:
+        # name=name: otherwise, every entry would use the last name
         patterns_menu.add_command(
             label=name, command=lambda name=name: choose_pattern(name)
         )
     menu_bar.add_cascade(label="Patterns", menu=patterns_menu)
     window.config(menu=menu_bar)
 
+    # Connect the controls to the functions above
     canvas.bind("<Button-1>", click)
     btn_start.config(command=start)
     btn_stop.config(command=stop)

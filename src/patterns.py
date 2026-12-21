@@ -1,3 +1,5 @@
+"""Ready-made patterns and the function that centres them on a grid."""
+
 # Starting patterns: (row, column) positions of the live cells
 PATTERNS = {
     # Still lifes
@@ -26,7 +28,19 @@ PATTERNS = {
 
 
 def centre_pattern(positions, rows, columns):
-    """Shift the positions of a pattern to place it in the centre of the grid."""
+    """Shift the positions of a pattern to place it in the centre of the grid.
+
+    Args:
+        positions: (row, column) positions of the live cells, starting at 0.
+        rows: Number of rows of the grid.
+        columns: Number of columns of the grid.
+
+    Returns:
+        The list of shifted (row, column) positions.
+
+    Raises:
+        ValueError: If the pattern is larger than the grid.
+    """
     height = max(row for row, _ in positions) + 1
     width = max(col for _, col in positions) + 1
     if height > rows or width > columns:
