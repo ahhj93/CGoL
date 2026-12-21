@@ -21,7 +21,7 @@ cd CGoL
 python main.py
 ```
 
-The window opens on an empty 25 × 25 grid. Click a few cells, or pick a pattern from the `Motifs` menu, then click `Evoluer`.
+The window opens on an empty 25 × 25 grid. Click a few cells, or pick a pattern from the `Patterns` menu, then click `Start`.
 
 There is also a console version, without the graphical interface. It prints the first generations of a blinker as 0s and 1s:
 
@@ -31,32 +31,30 @@ python main.py console
 
 ## Controls
 
-The interface is in French.
+| Control         | Effect                                                            |
+|-----------------|-------------------------------------------------------------------|
+| Click on a cell | Switches it between alive (red) and dead (white)                  |
+| `Start`         | Runs the simulation until you stop it                             |
+| `Stop`          | Stops the simulation                                              |
+| `Step`          | Advances by one generation                                        |
+| `Reset`         | Goes back to the starting grid (generation 0)                     |
+| `Random`        | Fills the grid at random, with about half the cells alive         |
+| `Clear`         | Clears the grid                                                   |
+| `Quit`          | Closes the window                                                 |
+| `Delay (ms)`    | Sets the time between generations, from 100 to 2000 ms            |
+| `Patterns` menu | Replaces the grid with a ready-made pattern, placed in the centre |
+| `File` menu     | Loads a grid from a file (`Load...`) or saves it (`Save...`)      |
 
-| Control           | Effect                                                              |
-|-------------------|---------------------------------------------------------------------|
-| Click on a cell   | Switches it between alive (red) and dead (white)                    |
-| `Evoluer`         | Runs the simulation until you stop it                               |
-| `Stop`            | Stops the simulation                                                |
-| `Étape`           | Advances by one generation                                          |
-| `Réinitialiser`   | Goes back to the starting grid (generation 0)                       |
-| `Aléatoire`       | Fills the grid at random, with about half the cells alive           |
-| `Vider`           | Clears the grid                                                     |
-| `Quitter`         | Closes the window                                                   |
-| `Délai (ms)`      | Sets the time between generations, from 100 to 2000 ms              |
-| `Motifs` menu     | Replaces the grid with a ready-made pattern, placed in the centre   |
-| `Fichier` menu    | Loads a grid from a file (`Charger...`) or saves it (`Sauvegarder...`) |
-
-Everything except `Evoluer` and the delay slider also stops the simulation.
+Everything except `Start` and the delay slider also stops the simulation.
 
 ### Patterns
 
-| Type        | Patterns in the `Motifs` menu                                                                       |
-|-------------|-----------------------------------------------------------------------------------------------------|
-| Still lifes | `Bloc` (block), `Ruche` (beehive)                                                                   |
-| Oscillators | `Clignotant` (blinker), `Crapaud` (toad), `Phare` (beacon), `Pulsar`, `Pentadécathlon`               |
-| Spaceships  | `Planeur` (glider), `Vaisseau léger` (lightweight spaceship)                                        |
-| Other       | `Figure de l'énoncé` (the figure shown in the assignment)                                           |
+| Type        | Patterns in the `Patterns` menu                                         |
+|-------------|-------------------------------------------------------------------------|
+| Still lifes | `Block`, `Beehive`                                                      |
+| Oscillators | `Blinker`, `Toad`, `Beacon`, `Pulsar`, `Pentadecathlon`                 |
+| Spaceships  | `Glider`, `Lightweight spaceship`                                       |
+| Other       | `Hexomino` (six cells that settle into a block after four generations)  |
 
 ## File format
 
@@ -79,26 +77,30 @@ Cells shrink when a loaded grid is larger than 25 × 25, so that it still fits i
 
 The main settings are constants at the top of [main.py](main.py):
 
-| Constant                             | Default          | Meaning                                  |
-|--------------------------------------|------------------|------------------------------------------|
-| `MaxLig`, `MaxCol`                   | 25, 25           | Number of rows and columns               |
-| `TAILLE_CELLULE`                     | 20               | Cell size in pixels                      |
-| `LARGEUR_FENETRE`, `HAUTEUR_FENETRE` | 600, 600         | Window size in pixels                    |
-| `COULEUR_VIVANTE`, `COULEUR_MORTE`   | `red`, `white`   | Colours of live and dead cells           |
-| `DELAI_MS`                           | 500              | Default delay between generations, in ms |
+| Constant                        | Default        | Meaning                                  |
+|---------------------------------|----------------|------------------------------------------|
+| `ROWS`, `COLUMNS`               | 25, 25         | Number of rows and columns               |
+| `CELL_SIZE`                     | 20             | Cell size in pixels                      |
+| `WINDOW_WIDTH`, `WINDOW_HEIGHT` | 600, 600       | Window size in pixels                    |
+| `ALIVE_COLOUR`, `DEAD_COLOUR`   | `red`, `white` | Colours of live and dead cells           |
+| `DELAY_MS`                      | 500            | Default delay between generations, in ms |
 
 The window does not grow with the grid: if you make the grid bigger, increase the window size too. Only square grids can be saved to a file.
 
 ## Code overview
 
-Everything is in `main.py`, which follows the three exercises of the assignment:
+Everything is in `main.py`, in three parts:
 
-1. **Console version**: functions working on a table of 0s and 1s, such as `nombreVoisinsVivants`, `evolution` and `afficherGrille`.
-2. **Graphical version**: the `Cellule` class (one cell: its state, position and drawing) and the `Grille` class (the whole grid: its evolution and mouse clicks).
-3. **Files**: `chargerGrille` and `sauvegarderGrille`.
+1. **Console version**: functions working on a table of 0s and 1s, such as `count_live_neighbours`, `evolve` and `print_grid`.
+2. **Graphical version**: the `Cell` class (one cell: its state, position and drawing) and the `Grid` class (the whole grid: its evolution and mouse clicks).
+3. **Files**: `load_grid` and `save_grid`.
 
 `main` builds the window and connects the buttons and menus.
 
 ## Contributing
 
 Commits follow Conventional Commits, in English. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+This project is released under the [MIT License](LICENSE).

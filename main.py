@@ -3,501 +3,503 @@ import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
-# Vivante = 1 / rouge
-# Morte = 0 / blanche
+# Alive = 1 / red
+# Dead = 0 / white
 
-MaxLig = 25
-MaxCol = 25
-TAILLE_CELLULE = 20
-LARGEUR_GRILLE = MaxCol * TAILLE_CELLULE
-HAUTEUR_GRILLE = MaxLig * TAILLE_CELLULE
-LARGEUR_FENETRE = 600
-HAUTEUR_FENETRE = 600
-COULEUR_VIVANTE = "red"
-COULEUR_MORTE = "white"
-DELAI_MS = 500
-VITESSE_MIN_MS = 100
-VITESSE_MAX_MS = 2000
+ROWS = 25
+COLUMNS = 25
+CELL_SIZE = 20
+GRID_WIDTH = COLUMNS * CELL_SIZE
+GRID_HEIGHT = ROWS * CELL_SIZE
+WINDOW_WIDTH = 600
+WINDOW_HEIGHT = 600
+ALIVE_COLOUR = "red"
+DEAD_COLOUR = "white"
+DELAY_MS = 500
+MIN_DELAY_MS = 100
+MAX_DELAY_MS = 2000
 
-# Motifs de départ : positions (ligne, colonne) des cellules vivantes
-MOTIFS = {
-    # Structures stables
-    "Bloc": [(0, 0), (0, 1), (1, 0), (1, 1)],
-    "Ruche": [(0, 1), (0, 2), (1, 0), (1, 3), (2, 1), (2, 2)],
-    # Structures périodiques
-    "Clignotant": [(0, 0), (0, 1), (0, 2)],
-    "Crapaud": [(0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2)],
-    "Phare": [(0, 0), (0, 1), (1, 0), (2, 3), (3, 2), (3, 3)],
+# Starting patterns: (row, column) positions of the live cells
+PATTERNS = {
+    # Still lifes
+    "Block": [(0, 0), (0, 1), (1, 0), (1, 1)],
+    "Beehive": [(0, 1), (0, 2), (1, 0), (1, 3), (2, 1), (2, 2)],
+    # Oscillators
+    "Blinker": [(0, 0), (0, 1), (0, 2)],
+    "Toad": [(0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2)],
+    "Beacon": [(0, 0), (0, 1), (1, 0), (2, 3), (3, 2), (3, 3)],
     "Pulsar": (
-        [(l, c) for l in (0, 5, 7, 12) for c in (2, 3, 4, 8, 9, 10)]
-        + [(l, c) for l in (2, 3, 4, 8, 9, 10) for c in (0, 5, 7, 12)]
+        [(r, c) for r in (0, 5, 7, 12) for c in (2, 3, 4, 8, 9, 10)]
+        + [(r, c) for r in (2, 3, 4, 8, 9, 10) for c in (0, 5, 7, 12)]
     ),
-    "Pentadécathlon": (
+    "Pentadecathlon": (
         [(0, 2), (0, 7), (2, 2), (2, 7)]
         + [(1, c) for c in (0, 1, 3, 4, 5, 6, 8, 9)]
     ),
-    # Vaisseaux
-    "Planeur": [(0, 1), (1, 2), (2, 0), (2, 1), (2, 2)],
-    "Vaisseau léger": [
+    # Spaceships
+    "Glider": [(0, 1), (1, 2), (2, 0), (2, 1), (2, 2)],
+    "Lightweight spaceship": [
         (0, 1), (0, 4), (1, 0), (2, 0), (2, 4), (3, 0), (3, 1), (3, 2), (3, 3)
     ],
-    # Motif dessiné au début de l'exercice 1
-    "Figure de l'énoncé": [(0, 1), (1, 0), (1, 1), (1, 2), (1, 3), (1, 4)],
+    # Six cells that settle into a block after four generations
+    "Hexomino": [(0, 1), (1, 0), (1, 1), (1, 2), (1, 3), (1, 4)],
 }
 
 
-def centrerMotif(positions, lignes, colonnes):
-    """Décale les positions d'un motif pour le placer au centre de la grille."""
-    hauteur = max(ligne for ligne, _ in positions) + 1
-    largeur = max(col for _, col in positions) + 1
-    if hauteur > lignes or largeur > colonnes:
-        raise ValueError("le motif est trop grand pour cette grille")
-    haut = (lignes - hauteur) // 2
-    gauche = (colonnes - largeur) // 2
-    return [(haut + ligne, gauche + col) for ligne, col in positions]
+def centre_pattern(positions, rows, columns):
+    """Shift the positions of a pattern to place it in the centre of the grid."""
+    height = max(row for row, _ in positions) + 1
+    width = max(col for _, col in positions) + 1
+    if height > rows or width > columns:
+        raise ValueError("the pattern is too large for this grid")
+    top = (rows - height) // 2
+    left = (columns - width) // 2
+    return [(top + row, left + col) for row, col in positions]
 
 
-def etatSuivant(etat, voisins):
-    """Applique les règles (R1) et (R2) à une cellule."""
-    if etat == 1:
-        return 1 if voisins in (2, 3) else 0
-    return 1 if voisins == 3 else 0
+def next_state(state, neighbours):
+    """Return the next state of a cell from its number of live neighbours."""
+    if state == 1:
+        return 1 if neighbours in (2, 3) else 0
+    return 1 if neighbours == 3 else 0
 
 
 # ---------------------------------------------------------------------------
-# Exercice 1 : version simple, sans interface graphique
-# La grille est un tableau à deux dimensions contenant des 0 et des 1.
+# Console version, without the graphical interface
+# The grid is a two-dimensional table of 0s and 1s.
 # ---------------------------------------------------------------------------
 
-# Clé : position (ligne, colonne) ; valeur : nombre de voisines vivantes
-dico_voisines = {}
+# Key: (row, column) position; value: number of live neighbours
+neighbour_counts = {}
 
 
-def initialiserGrille():
-    return [[0 for _ in range(MaxCol)] for _ in range(MaxLig)]
+def create_empty_grid():
+    return [[0 for _ in range(COLUMNS)] for _ in range(ROWS)]
 
 
-def nombreVoisinsVivants(grille, x, y):
-    """Compte les voisines vivantes de la cellule en ligne x et colonne y."""
-    nb = 0
-    for ligne in range(x - 1, x + 2):
+def count_live_neighbours(grid, x, y):
+    """Count the live neighbours of the cell at row x and column y."""
+    count = 0
+    for row in range(x - 1, x + 2):
         for col in range(y - 1, y + 2):
             if (
-                0 <= ligne < len(grille)
-                and 0 <= col < len(grille[ligne])
-                and (ligne, col) != (x, y)
-                and grille[ligne][col] == 1
+                0 <= row < len(grid)
+                and 0 <= col < len(grid[row])
+                and (row, col) != (x, y)
+                and grid[row][col] == 1
             ):
-                nb += 1
-    return nb
+                count += 1
+    return count
 
 
-def redessinerGrille(grille):
-    """Modifie la grille avec les règles, d'après dico_voisines (voir evolution)."""
-    for ligne in range(len(grille)):
-        for col in range(len(grille[ligne])):
-            voisins = dico_voisines[(ligne, col)]
-            grille[ligne][col] = etatSuivant(grille[ligne][col], voisins)
+def apply_rules(grid):
+    """Update the grid with the rules, based on neighbour_counts (see evolve)."""
+    for row in range(len(grid)):
+        for col in range(len(grid[row])):
+            neighbours = neighbour_counts[(row, col)]
+            grid[row][col] = next_state(grid[row][col], neighbours)
 
 
-def evolution(grille):
-    """Remplit dico_voisines, fait évoluer la grille et la renvoie."""
-    dico_voisines.clear()
-    for ligne in range(len(grille)):
-        for col in range(len(grille[ligne])):
-            dico_voisines[(ligne, col)] = nombreVoisinsVivants(grille, ligne, col)
-    redessinerGrille(grille)
-    return grille
+def evolve(grid):
+    """Fill neighbour_counts, move the grid one generation on and return it."""
+    neighbour_counts.clear()
+    for row in range(len(grid)):
+        for col in range(len(grid[row])):
+            neighbour_counts[(row, col)] = count_live_neighbours(grid, row, col)
+    apply_rules(grid)
+    return grid
 
 
-def afficherGrille(grille):
-    for ligne in grille:
-        print(ligne)
+def print_grid(grid):
+    for row in grid:
+        print(row)
 
 
-def main_console(nb_generations=4):
-    grille = initialiserGrille()
-    for ligne, col in centrerMotif(MOTIFS["Clignotant"], MaxLig, MaxCol):
-        grille[ligne][col] = 1
-    print("Génération : 0")
-    afficherGrille(grille)
-    for generation in range(1, nb_generations + 1):
-        grille = evolution(grille)
-        print(f"Génération : {generation}")
-        afficherGrille(grille)
+def main_console(generations=4):
+    grid = create_empty_grid()
+    for row, col in centre_pattern(PATTERNS["Blinker"], ROWS, COLUMNS):
+        grid[row][col] = 1
+    print("Generation: 0")
+    print_grid(grid)
+    for generation in range(1, generations + 1):
+        grid = evolve(grid)
+        print(f"Generation: {generation}")
+        print_grid(grid)
 
 
 # ---------------------------------------------------------------------------
-# Exercice 2 : version graphique et programmation objet
+# Graphical version
 # ---------------------------------------------------------------------------
 
 
-class Cellule:
-    def __init__(self, position, largeur, état=0):
-        self.état = état  # 1 : case vivante, 0 : case non vivante
-        self.position = position  # coordonnées (x, y) du coin en haut à gauche
-        self.largeur = largeur
-        self.rectangle = None  # identifiant du carré dessiné sur le canvas
+class Cell:
+    def __init__(self, position, size, state=0):
+        self.state = state  # 1: alive, 0: dead
+        self.position = position  # (x, y) coordinates of the top-left corner
+        self.size = size
+        self.rectangle = None  # id of the square drawn on the canvas
 
-    def couleur(self):
-        return COULEUR_VIVANTE if self.état == 1 else COULEUR_MORTE
+    def colour(self):
+        return ALIVE_COLOUR if self.state == 1 else DEAD_COLOUR
 
-    def dessiner(self, canvas):
-        couleur = self.couleur()
-        # Sur de très petites cases, un contour gris cacherait la couleur
-        contour = "gray" if self.largeur > 3 else couleur
+    def draw(self, canvas):
+        colour = self.colour()
+        # On very small cells, a gray outline would hide the colour
+        outline = "gray" if self.size > 3 else colour
         if self.rectangle is None:
             x, y = self.position
             self.rectangle = canvas.create_rectangle(
                 x,
                 y,
-                x + self.largeur,
-                y + self.largeur,
-                fill=couleur,
-                outline=contour,
+                x + self.size,
+                y + self.size,
+                fill=colour,
+                outline=outline,
             )
         else:
-            canvas.itemconfig(self.rectangle, fill=couleur, outline=contour)
+            canvas.itemconfig(self.rectangle, fill=colour, outline=outline)
 
-    def nombreVoisinsVivants(self, grille):
+    def count_live_neighbours(self, grid):
         x, y = self.position
-        ligne_cellule = y // self.largeur
-        col_cellule = x // self.largeur
-        nb = 0
-        for ligne in range(ligne_cellule - 1, ligne_cellule + 2):
-            for col in range(col_cellule - 1, col_cellule + 2):
+        cell_row = y // self.size
+        cell_col = x // self.size
+        count = 0
+        for row in range(cell_row - 1, cell_row + 2):
+            for col in range(cell_col - 1, cell_col + 2):
                 if (
-                    0 <= ligne < grille.lignes
-                    and 0 <= col < grille.colonnes
-                    and (ligne, col) != (ligne_cellule, col_cellule)
-                    and grille.jeu[ligne][col].état == 1
+                    0 <= row < grid.rows
+                    and 0 <= col < grid.columns
+                    and (row, col) != (cell_row, cell_col)
+                    and grid.cells[row][col].state == 1
                 ):
-                    nb += 1
-        return nb
+                    count += 1
+        return count
 
 
-class Grille:
-    def __init__(self, largeur, hauteur, dimCase):
-        self.largeur = largeur
-        self.hauteur = hauteur
-        self.dimCase = dimCase
-        self.lignes = hauteur // dimCase
-        self.colonnes = largeur // dimCase
-        self.canvas = None  # renseigné par dessinerGrille
-        self.jeu = [
+class Grid:
+    def __init__(self, width, height, cell_size):
+        self.width = width
+        self.height = height
+        self.cell_size = cell_size
+        self.rows = height // cell_size
+        self.columns = width // cell_size
+        self.canvas = None  # set by draw_grid
+        self.cells = [
             [
-                Cellule((col * dimCase, ligne * dimCase), dimCase)
-                for col in range(self.colonnes)
+                Cell((col * cell_size, row * cell_size), cell_size)
+                for col in range(self.columns)
             ]
-            for ligne in range(self.lignes)
+            for row in range(self.rows)
         ]
-        # Clé des deux dictionnaires : position (ligne, colonne) de la case
-        self.dico_Voisines = {}
-        self.dico_Coul = {}
-        for ligne in range(self.lignes):
-            for col in range(self.colonnes):
-                self.dico_Voisines[(ligne, col)] = 0
-                self.dico_Coul[(ligne, col)] = self.jeu[ligne][col].couleur()
+        # Key of both dictionaries: (row, column) position of the cell
+        self.neighbour_counts = {}
+        self.colours = {}
+        for row in range(self.rows):
+            for col in range(self.columns):
+                self.neighbour_counts[(row, col)] = 0
+                self.colours[(row, col)] = self.cells[row][col].colour()
 
-    def changerEtat(self, ligne, col, état):
-        """Change l'état d'une case, met à jour sa couleur et la redessine."""
-        cellule = self.jeu[ligne][col]
-        if cellule.état != état:
-            cellule.état = état
-            self.dico_Coul[(ligne, col)] = cellule.couleur()
+    def set_state(self, row, col, state):
+        """Change the state of a cell, update its colour and redraw it."""
+        cell = self.cells[row][col]
+        if cell.state != state:
+            cell.state = state
+            self.colours[(row, col)] = cell.colour()
             if self.canvas is not None:
-                cellule.dessiner(self.canvas)
+                cell.draw(self.canvas)
 
-    def initialiser(self):
-        for ligne in range(self.lignes):
-            for col in range(self.colonnes):
-                self.changerEtat(ligne, col, 0)
+    def clear(self):
+        for row in range(self.rows):
+            for col in range(self.columns):
+                self.set_state(row, col, 0)
 
-    def grilleInitiale(self, motif="Clignotant"):
-        self.placer_pattern(centrerMotif(MOTIFS[motif], self.lignes, self.colonnes))
+    def load_pattern(self, name="Blinker"):
+        self.place_pattern(centre_pattern(PATTERNS[name], self.rows, self.columns))
         return self
 
-    def afficher(self):
-        afficherGrille([[cellule.état for cellule in ligne] for ligne in self.jeu])
+    def display(self):
+        print_grid([[cell.state for cell in row] for row in self.cells])
 
-    def placer_pattern(self, positions):
-        self.initialiser()
-        for ligne, col in positions:
-            if 0 <= ligne < self.lignes and 0 <= col < self.colonnes:
-                self.changerEtat(ligne, col, 1)
+    def place_pattern(self, positions):
+        self.clear()
+        for row, col in positions:
+            if 0 <= row < self.rows and 0 <= col < self.columns:
+                self.set_state(row, col, 1)
 
-    def positionsVivantes(self):
+    def live_positions(self):
         return [
-            (ligne, col)
-            for ligne in range(self.lignes)
-            for col in range(self.colonnes)
-            if self.jeu[ligne][col].état == 1
+            (row, col)
+            for row in range(self.rows)
+            for col in range(self.columns)
+            if self.cells[row][col].state == 1
         ]
 
-    def redessinerGrille(self):
-        """Applique les règles d'après dico_Voisines et redessine les cases."""
-        for ligne in range(self.lignes):
-            for col in range(self.colonnes):
-                voisins = self.dico_Voisines[(ligne, col)]
-                self.changerEtat(
-                    ligne, col, etatSuivant(self.jeu[ligne][col].état, voisins)
+    def apply_rules(self):
+        """Apply the rules based on neighbour_counts and redraw the cells."""
+        for row in range(self.rows):
+            for col in range(self.columns):
+                neighbours = self.neighbour_counts[(row, col)]
+                self.set_state(
+                    row, col, next_state(self.cells[row][col].state, neighbours)
                 )
 
-    def evolution(self):
-        for ligne in range(self.lignes):
-            for col in range(self.colonnes):
-                cellule = self.jeu[ligne][col]
-                self.dico_Voisines[(ligne, col)] = cellule.nombreVoisinsVivants(self)
-        self.redessinerGrille()
+    def evolve(self):
+        for row in range(self.rows):
+            for col in range(self.columns):
+                cell = self.cells[row][col]
+                self.neighbour_counts[(row, col)] = cell.count_live_neighbours(self)
+        self.apply_rules()
         return self
 
-    def clicSouris(self, event):
-        """Inverse l'état de la case cliquée."""
-        ligne = event.y // self.dimCase
-        col = event.x // self.dimCase
-        if 0 <= ligne < self.lignes and 0 <= col < self.colonnes:
-            self.changerEtat(ligne, col, 1 - self.jeu[ligne][col].état)
+    def on_click(self, event):
+        """Toggle the state of the clicked cell."""
+        row = event.y // self.cell_size
+        col = event.x // self.cell_size
+        if 0 <= row < self.rows and 0 <= col < self.columns:
+            self.set_state(row, col, 1 - self.cells[row][col].state)
 
 
-def dessinerGrille(canvas, grille):
-    """Trace toute la grille sur le canvas et l'y rattache."""
+def draw_grid(canvas, grid):
+    """Draw the whole grid on the canvas and attach the grid to it."""
     canvas.delete("all")
-    # + 1 pixel pour voir les traits du bord droit et du bas
-    canvas.config(width=grille.largeur + 1, height=grille.hauteur + 1)
-    grille.canvas = canvas
-    for ligne in grille.jeu:
-        for cellule in ligne:
-            cellule.rectangle = None
-            cellule.dessiner(canvas)
+    # + 1 pixel to show the lines of the right and bottom edges
+    canvas.config(width=grid.width + 1, height=grid.height + 1)
+    grid.canvas = canvas
+    for row in grid.cells:
+        for cell in row:
+            cell.rectangle = None
+            cell.draw(canvas)
 
 
 # ---------------------------------------------------------------------------
-# Exercice 3 : chargement et sauvegarde dans un fichier texte
-# Première ligne : dimension N ; puis "ligne colonne" pour chaque cellule vivante
+# Loading and saving grids as text files
+# First line: size N; then one "row column" line per live cell
 # ---------------------------------------------------------------------------
 
 
-def chargerGrille(nom_fichier):
-    """Renvoie la grille carrée décrite dans le fichier."""
+def load_grid(filename):
+    """Return the square grid described in the file."""
     try:
-        with open(nom_fichier, encoding="utf-8-sig") as fichier:
-            nombres = [
-                [int(mot) for mot in ligne.split()] for ligne in fichier if ligne.strip()
+        with open(filename, encoding="utf-8-sig") as file:
+            numbers = [
+                [int(word) for word in line.split()] for line in file if line.strip()
             ]
     except ValueError:
-        raise ValueError("le fichier ne doit contenir que des nombres entiers")
-    if not nombres or len(nombres[0]) != 1:
-        raise ValueError("la première ligne doit contenir la dimension de la grille")
-    dimension = nombres[0][0]
-    if not 1 <= dimension <= LARGEUR_GRILLE:
-        raise ValueError(f"la dimension doit être comprise entre 1 et {LARGEUR_GRILLE}")
-    positions = nombres[1:]
+        raise ValueError("the file must contain only whole numbers")
+    if not numbers or len(numbers[0]) != 1:
+        raise ValueError("the first line must contain the size of the grid")
+    size = numbers[0][0]
+    if not 1 <= size <= GRID_WIDTH:
+        raise ValueError(f"the size must be between 1 and {GRID_WIDTH}")
+    positions = numbers[1:]
     for position in positions:
-        if len(position) != 2 or not all(0 <= n < dimension for n in position):
+        if len(position) != 2 or not all(0 <= n < size for n in position):
             raise ValueError(
-                f"position incorrecte : {' '.join(map(str, position))} "
-                f"(attendu : ligne et colonne entre 0 et {dimension - 1})"
+                f"invalid position: {' '.join(map(str, position))} "
+                f"(expected a row and a column between 0 and {size - 1})"
             )
 
-    # Cases de 20 sur 20, réduites si la grille ne tient pas dans la fenêtre
-    dimCase = min(TAILLE_CELLULE, LARGEUR_GRILLE // dimension)
-    grille = Grille(dimension * dimCase, dimension * dimCase, dimCase)
-    grille.placer_pattern(positions)
-    return grille
+    # Cells keep their normal size, or shrink if the grid does not fit
+    cell_size = min(CELL_SIZE, GRID_WIDTH // size)
+    grid = Grid(size * cell_size, size * cell_size, cell_size)
+    grid.place_pattern(positions)
+    return grid
 
 
-def sauvegarderGrille(grille, nom_fichier):
-    if grille.lignes != grille.colonnes:
-        raise ValueError("seule une grille carrée peut être sauvegardée")
-    with open(nom_fichier, "w", encoding="utf-8") as fichier:
-        fichier.write(f"{grille.lignes}\n")
-        for ligne, col in grille.positionsVivantes():
-            fichier.write(f"{ligne} {col}\n")
+def save_grid(grid, filename):
+    if grid.rows != grid.columns:
+        raise ValueError("only square grids can be saved")
+    with open(filename, "w", encoding="utf-8") as file:
+        file.write(f"{grid.rows}\n")
+        for row, col in grid.live_positions():
+            file.write(f"{row} {col}\n")
 
 
 # ---------------------------------------------------------------------------
-# Programme principal
+# Main program
 # ---------------------------------------------------------------------------
 
 
 def main():
-    fenetre = tk.Tk()
-    fenetre.title("Jeu de la vie")
-    fenetre.geometry(f"{LARGEUR_FENETRE}x{HAUTEUR_FENETRE}")
+    window = tk.Tk()
+    window.title("Game of Life")
+    window.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
 
-    controles = tk.Frame(fenetre)
-    controles.pack(side=tk.TOP, pady=6)
+    controls = tk.Frame(window)
+    controls.pack(side=tk.TOP, pady=6)
 
-    btn_evoluer = tk.Button(controles, text="Evoluer", width=8)
-    btn_evoluer.pack(side=tk.LEFT, padx=4)
+    btn_start = tk.Button(controls, text="Start", width=8)
+    btn_start.pack(side=tk.LEFT, padx=4)
 
-    btn_stop = tk.Button(controles, text="Stop", width=8)
+    btn_stop = tk.Button(controls, text="Stop", width=8)
     btn_stop.pack(side=tk.LEFT, padx=4)
 
-    btn_step = tk.Button(controles, text="Étape", width=8)
+    btn_step = tk.Button(controls, text="Step", width=8)
     btn_step.pack(side=tk.LEFT, padx=4)
 
-    btn_reset = tk.Button(controles, text="Réinitialiser", width=10)
+    btn_reset = tk.Button(controls, text="Reset", width=8)
     btn_reset.pack(side=tk.LEFT, padx=4)
 
-    btn_random = tk.Button(controles, text="Aléatoire", width=8)
+    btn_random = tk.Button(controls, text="Random", width=8)
     btn_random.pack(side=tk.LEFT, padx=4)
 
-    btn_clear = tk.Button(controles, text="Vider", width=8)
+    btn_clear = tk.Button(controls, text="Clear", width=8)
     btn_clear.pack(side=tk.LEFT, padx=4)
 
-    btn_quitter = tk.Button(controles, text="Quitter", width=8, command=fenetre.destroy)
-    btn_quitter.pack(side=tk.LEFT, padx=4)
+    btn_quit = tk.Button(controls, text="Quit", width=8, command=window.destroy)
+    btn_quit.pack(side=tk.LEFT, padx=4)
 
-    infos = tk.Frame(fenetre)
-    infos.pack(side=tk.TOP)
+    info = tk.Frame(window)
+    info.pack(side=tk.TOP)
 
-    label_generation = tk.Label(infos, text="Génération : 0", width=18)
+    label_generation = tk.Label(info, text="Generation: 0", width=18)
     label_generation.pack(side=tk.LEFT, padx=8)
 
-    tk.Label(infos, text="Délai (ms)").pack(side=tk.LEFT)
-    vitesse = tk.Scale(
-        infos,
-        from_=VITESSE_MIN_MS,
-        to=VITESSE_MAX_MS,
+    tk.Label(info, text="Delay (ms)").pack(side=tk.LEFT)
+    delay_scale = tk.Scale(
+        info,
+        from_=MIN_DELAY_MS,
+        to=MAX_DELAY_MS,
         orient=tk.HORIZONTAL,
         length=140,
     )
-    vitesse.set(DELAI_MS)
-    vitesse.pack(side=tk.LEFT, padx=6)
+    delay_scale.set(DELAY_MS)
+    delay_scale.pack(side=tk.LEFT, padx=6)
 
-    canvas = tk.Canvas(fenetre, highlightthickness=0)
+    canvas = tk.Canvas(window, highlightthickness=0)
     canvas.pack(pady=4)
 
-    grille = Grille(LARGEUR_GRILLE, HAUTEUR_GRILLE, TAILLE_CELLULE)
-    depart = []  # cellules vivantes à la génération 0, pour "Réinitialiser"
+    grid = Grid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE)
+    starting_cells = []  # live cells at generation 0, for "Reset"
     generation = 0
-    delai_ms = DELAI_MS
-    boucle_prevue = None  # identifiant du prochain appel à boucle, None à l'arrêt
+    delay_ms = DELAY_MS
+    next_loop = None  # id of the next scheduled call to loop, None when stopped
 
-    def maj_generation(nombre):
+    def set_generation(number):
         nonlocal generation
-        generation = nombre
-        label_generation.config(text=f"Génération : {generation}")
+        generation = number
+        label_generation.config(text=f"Generation: {generation}")
 
-    def avancer():
-        nonlocal depart
+    def advance():
+        nonlocal starting_cells
         if generation == 0:
-            depart = grille.positionsVivantes()
-        grille.evolution()
-        maj_generation(generation + 1)
+            starting_cells = grid.live_positions()
+        grid.evolve()
+        set_generation(generation + 1)
 
-    def boucle():
-        nonlocal boucle_prevue
-        avancer()
-        boucle_prevue = fenetre.after(delai_ms, boucle)
+    def loop():
+        nonlocal next_loop
+        advance()
+        next_loop = window.after(delay_ms, loop)
 
-    def evoluer():
-        if boucle_prevue is None:
-            boucle()
+    def start():
+        if next_loop is None:
+            loop()
 
     def stop():
-        nonlocal boucle_prevue
-        if boucle_prevue is not None:
-            fenetre.after_cancel(boucle_prevue)
-            boucle_prevue = None
+        nonlocal next_loop
+        if next_loop is not None:
+            window.after_cancel(next_loop)
+            next_loop = None
 
-    def avancer_une_etape():
+    def step():
         stop()
-        avancer()
+        advance()
 
-    def reset_grille():
+    def reset_grid():
         stop()
         if generation > 0:
-            grille.placer_pattern(depart)
-            maj_generation(0)
+            grid.place_pattern(starting_cells)
+            set_generation(0)
 
-    def grille_aleatoire():
+    def randomize_grid():
         stop()
-        for ligne in range(grille.lignes):
-            for col in range(grille.colonnes):
-                grille.changerEtat(ligne, col, random.randint(0, 1))
-        maj_generation(0)
+        for row in range(grid.rows):
+            for col in range(grid.columns):
+                grid.set_state(row, col, random.randint(0, 1))
+        set_generation(0)
 
-    def vider_grille():
+    def clear_grid():
         stop()
-        grille.initialiser()
-        maj_generation(0)
+        grid.clear()
+        set_generation(0)
 
-    def choisir_motif(motif):
+    def choose_pattern(name):
         stop()
         try:
-            grille.grilleInitiale(motif)
-        except ValueError as erreur:
-            messagebox.showerror("Motif impossible", f"{motif} : {erreur}.")
+            grid.load_pattern(name)
+        except ValueError as error:
+            messagebox.showerror("Cannot place pattern", f"{name}: {error}.")
             return
-        maj_generation(0)
+        set_generation(0)
 
-    def charger():
-        nonlocal grille
+    def load():
+        nonlocal grid
         stop()
-        nom_fichier = filedialog.askopenfilename(
-            title="Charger une grille", filetypes=[("Fichier texte", "*.txt")]
+        filename = filedialog.askopenfilename(
+            title="Load a grid", filetypes=[("Text file", "*.txt")]
         )
-        if not nom_fichier:
+        if not filename:
             return
         try:
-            grille = chargerGrille(nom_fichier)
-        except (OSError, ValueError) as erreur:
-            messagebox.showerror("Chargement impossible", str(erreur))
+            grid = load_grid(filename)
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Cannot load grid", str(error))
             return
-        dessinerGrille(canvas, grille)
-        maj_generation(0)
+        draw_grid(canvas, grid)
+        set_generation(0)
 
-    def sauvegarder():
+    def save():
         stop()
-        nom_fichier = filedialog.asksaveasfilename(
-            title="Sauvegarder la grille",
-            initialfile="grille_finale.txt",
+        filename = filedialog.asksaveasfilename(
+            title="Save the grid",
+            initialfile="final_grid.txt",
             defaultextension=".txt",
-            filetypes=[("Fichier texte", "*.txt")],
+            filetypes=[("Text file", "*.txt")],
         )
-        if not nom_fichier:
+        if not filename:
             return
         try:
-            sauvegarderGrille(grille, nom_fichier)
-        except (OSError, ValueError) as erreur:
-            messagebox.showerror("Sauvegarde impossible", str(erreur))
+            save_grid(grid, filename)
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Cannot save grid", str(error))
 
-    def maj_vitesse(_=None):
-        nonlocal delai_ms
-        delai_ms = vitesse.get()
+    def update_delay(_=None):
+        nonlocal delay_ms
+        delay_ms = delay_scale.get()
 
-    def clic(event):
+    def click(event):
         stop()
-        grille.clicSouris(event)
+        grid.on_click(event)
 
-    barre_menus = tk.Menu(fenetre)
-    menu_fichier = tk.Menu(barre_menus, tearoff=False)
-    menu_fichier.add_command(label="Charger...", command=charger)
-    menu_fichier.add_command(label="Sauvegarder...", command=sauvegarder)
-    barre_menus.add_cascade(label="Fichier", menu=menu_fichier)
-    menu_motifs = tk.Menu(barre_menus, tearoff=False)
-    for nom in MOTIFS:
-        menu_motifs.add_command(label=nom, command=lambda motif=nom: choisir_motif(motif))
-    barre_menus.add_cascade(label="Motifs", menu=menu_motifs)
-    fenetre.config(menu=barre_menus)
+    menu_bar = tk.Menu(window)
+    file_menu = tk.Menu(menu_bar, tearoff=False)
+    file_menu.add_command(label="Load...", command=load)
+    file_menu.add_command(label="Save...", command=save)
+    menu_bar.add_cascade(label="File", menu=file_menu)
+    patterns_menu = tk.Menu(menu_bar, tearoff=False)
+    for name in PATTERNS:
+        patterns_menu.add_command(
+            label=name, command=lambda name=name: choose_pattern(name)
+        )
+    menu_bar.add_cascade(label="Patterns", menu=patterns_menu)
+    window.config(menu=menu_bar)
 
-    canvas.bind("<Button-1>", clic)
-    btn_evoluer.config(command=evoluer)
+    canvas.bind("<Button-1>", click)
+    btn_start.config(command=start)
     btn_stop.config(command=stop)
-    btn_step.config(command=avancer_une_etape)
-    btn_reset.config(command=reset_grille)
-    btn_random.config(command=grille_aleatoire)
-    btn_clear.config(command=vider_grille)
-    vitesse.config(command=maj_vitesse)
+    btn_step.config(command=step)
+    btn_reset.config(command=reset_grid)
+    btn_random.config(command=randomize_grid)
+    btn_clear.config(command=clear_grid)
+    delay_scale.config(command=update_delay)
 
-    dessinerGrille(canvas, grille)
-    fenetre.mainloop()
+    draw_grid(canvas, grid)
+    window.mainloop()
 
 
 if __name__ == "__main__":
-    # "python main.py console" lance la version simple de l'exercice 1
+    # "python main.py console" runs the console version
     if "console" in sys.argv[1:]:
         main_console()
     else:

@@ -17,7 +17,7 @@ All commits must follow the [Conventional Commits](https://www.conventionalcommi
 ```
 
 - **type**: the nature of the change (see the list below).
-- **scope** (optional): the part of the code affected, for example `grille`, `cellule` or `gui`.
+- **scope** (optional): the part of the code affected, for example `grid`, `cell` or `gui`.
 - **description**: a short summary in the imperative mood, with no leading capital and no trailing period.
 - **body** (optional): the reason for the change, separated from the description by a blank line.
 - **footer** (optional): issue references, or a `BREAKING CHANGE:` note.
@@ -43,19 +43,19 @@ All commits must follow the [Conventional Commits](https://www.conventionalcommi
 Mark a change that breaks compatibility with a `!` after the type (or scope), and/or with a `BREAKING CHANGE:` footer explaining what breaks:
 
 ```
-refactor(grille)!: rename nombreVoisinsVivants to nombre_voisins_vivants
+refactor(grid)!: rename live_positions to live_cells
 
-BREAKING CHANGE: callers of Grille.nombreVoisinsVivants must use the new name.
+BREAKING CHANGE: callers of Grid.live_positions must use the new name.
 ```
 
 ### Examples
 
 ```
-feat(grille): add method to place patterns after initialization
-fix(cellule): count neighbours correctly on grid edges
-refactor: split main.py into Grille and Cellule classes
+feat(grid): add method to place patterns after initialization
+fix(cell): count neighbours correctly on grid edges
+refactor: split main.py into Grid and Cell classes
 docs: add contributing guidelines
-test(grille): cover evolution of the glider pattern
+test(grid): cover evolution of the glider pattern
 ```
 
 Avoid:
