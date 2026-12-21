@@ -1,7 +1,7 @@
 """Rules of the Game of Life."""
 
 
-def next_state(state, neighbours):
+def next_state(state: int, neighbours: int) -> int:
     """Return the next state of a cell from its number of live neighbours.
 
     Args:

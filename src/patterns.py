@@ -1,7 +1,7 @@
 """Ready-made patterns and the function that centres them on a grid."""
 
 # Starting patterns: (row, column) positions of the live cells
-PATTERNS = {
+PATTERNS: dict[str, list[tuple[int, int]]] = {
     # Still lifes
     "Block": [(0, 0), (0, 1), (1, 0), (1, 1)],
     "Beehive": [(0, 1), (0, 2), (1, 0), (1, 3), (2, 1), (2, 2)],
@@ -27,7 +27,9 @@ PATTERNS = {
 }
 
 
-def centre_pattern(positions, rows, columns):
+def centre_pattern(
+    positions: list[tuple[int, int]], rows: int, columns: int
+) -> list[tuple[int, int]]:
     """Shift the positions of a pattern to place it in the centre of the grid.
 
     Args:
@@ -41,10 +43,10 @@ def centre_pattern(positions, rows, columns):
     Raises:
         ValueError: If the pattern is larger than the grid.
     """
-    height = max(row for row, _ in positions) + 1
-    width = max(col for _, col in positions) + 1
+    height: int = max(row for row, _ in positions) + 1
+    width: int = max(col for _, col in positions) + 1
     if height > rows or width > columns:
         raise ValueError("the pattern is too large for this grid")
-    top = (rows - height) // 2
-    left = (columns - width) // 2
+    top: int = (rows - height) // 2
+    left: int = (columns - width) // 2
     return [(top + row, left + col) for row, col in positions]

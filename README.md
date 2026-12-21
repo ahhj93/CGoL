@@ -13,7 +13,7 @@ The grid does not wrap around: anything beyond the edges counts as dead.
 
 ## Getting started
 
-You need Python 3 with Tkinter. There is nothing else to install. Tkinter comes with the standard Python installer on Windows and macOS; on Debian or Ubuntu, install it with `sudo apt install python3-tk`.
+You need Python 3.10 or newer with Tkinter. There is nothing else to install. Tkinter comes with the standard Python installer on Windows and macOS; on Debian or Ubuntu, install it with `sudo apt install python3-tk`.
 
 ```
 git clone https://github.com/ahhj93/CGoL.git

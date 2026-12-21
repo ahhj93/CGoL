@@ -1,5 +1,7 @@
 """Cells and grid of the game."""
 
+import tkinter as tk
+
 from patterns import PATTERNS, centre_pattern
 from rules import next_state
 from settings import ALIVE_COLOUR, DEAD_COLOUR
@@ -15,22 +17,24 @@ class Cell:
         rectangle: Id of the square drawn on the canvas, None before drawing.
     """
 
-    def __init__(self, position, size, state=0):
+    def __init__(
+        self, position: tuple[int, int], size: int, state: int = 0
+    ) -> None:
         """Create a cell, dead by default and not drawn yet."""
-        self.state = state  # 1: alive, 0: dead
-        self.position = position  # (x, y) coordinates of the top-left corner
-        self.size = size
-        self.rectangle = None  # id of the square drawn on the canvas
+        self.state: int = state  # 1: alive, 0: dead
+        self.position: tuple[int, int] = position  # (x, y) of the top-left corner
+        self.size: int = size
+        self.rectangle: int | None = None  # id of the square drawn on the canvas
 
-    def colour(self):
+    def colour(self) -> str:
         """Return the colour that matches the state of the cell."""
         return ALIVE_COLOUR if self.state == 1 else DEAD_COLOUR
 
-    def draw(self, canvas):
+    def draw(self, canvas: tk.Canvas) -> None:
         """Draw the cell on the canvas, or update its square if it already exists."""
-        colour = self.colour()
+        colour: str = self.colour()
         # On very small cells, a gray outline would hide the colour
-        outline = "gray" if self.size > 3 else colour
+        outline: str = "gray" if self.size > 3 else colour
         if self.rectangle is None:
             x, y = self.position
             self.rectangle = canvas.create_rectangle(
@@ -44,12 +48,12 @@ class Cell:
         else:
             canvas.itemconfig(self.rectangle, fill=colour, outline=outline)
 
-    def count_live_neighbours(self, grid):
+    def count_live_neighbours(self, grid: "Grid") -> int:
         """Return the number of live neighbours of the cell in the given Grid."""
         x, y = self.position
-        cell_row = y // self.size
-        cell_col = x // self.size
-        count = 0
+        cell_row: int = y // self.size
+        cell_col: int = x // self.size
+        count: int = 0
         for row in range(cell_row - 1, cell_row + 2):
             for col in range(cell_col - 1, cell_col + 2):
                 if (
@@ -77,15 +81,15 @@ class Grid:
         colours: Colour of each (row, column).
     """
 
-    def __init__(self, width, height, cell_size):
+    def __init__(self, width: int, height: int, cell_size: int) -> None:
         """Create a grid of dead cells from its dimensions in pixels."""
-        self.width = width
-        self.height = height
-        self.cell_size = cell_size
-        self.rows = height // cell_size
-        self.columns = width // cell_size
-        self.canvas = None  # set by draw_grid
-        self.cells = [
+        self.width: int = width
+        self.height: int = height
+        self.cell_size: int = cell_size
+        self.rows: int = height // cell_size
+        self.columns: int = width // cell_size
+        self.canvas: tk.Canvas | None = None  # set by draw_grid
+        self.cells: list[list[Cell]] = [
             [
                 Cell((col * cell_size, row * cell_size), cell_size)
                 for col in range(self.columns)
@@ -93,29 +97,29 @@ class Grid:
             for row in range(self.rows)
         ]
         # Key of both dictionaries: (row, column) position of the cell
-        self.neighbour_counts = {}
-        self.colours = {}
+        self.neighbour_counts: dict[tuple[int, int], int] = {}
+        self.colours: dict[tuple[int, int], str] = {}
         for row in range(self.rows):
             for col in range(self.columns):
                 self.neighbour_counts[(row, col)] = 0
                 self.colours[(row, col)] = self.cells[row][col].colour()
 
-    def set_state(self, row, col, state):
+    def set_state(self, row: int, col: int, state: int) -> None:
         """Change the state of a cell, update its colour and redraw it."""
-        cell = self.cells[row][col]
+        cell: Cell = self.cells[row][col]
         if cell.state != state:
             cell.state = state
             self.colours[(row, col)] = cell.colour()
             if self.canvas is not None:
                 cell.draw(self.canvas)
 
-    def clear(self):
+    def clear(self) -> None:
         """Kill all the cells."""
         for row in range(self.rows):
             for col in range(self.columns):
                 self.set_state(row, col, 0)
 
-    def load_pattern(self, name="Blinker"):
+    def load_pattern(self, name: str = "Blinker") -> "Grid":
         """Replace the grid with a ready-made pattern, placed in the centre.
 
         Args:
@@ -130,7 +134,7 @@ class Grid:
         self.place_pattern(centre_pattern(PATTERNS[name], self.rows, self.columns))
         return self
 
-    def place_pattern(self, positions):
+    def place_pattern(self, positions: list[tuple[int, int]]) -> None:
         """Replace the live cells of the grid.
 
         Args:
@@ -142,7 +146,7 @@ class Grid:
             if 0 <= row < self.rows and 0 <= col < self.columns:
                 self.set_state(row, col, 1)
 
-    def live_positions(self):
+    def live_positions(self) -> list[tuple[int, int]]:
         """Return the (row, column) positions of the live cells."""
         return [
             (row, col)
@@ -151,33 +155,33 @@ class Grid:
             if self.cells[row][col].state == 1
         ]
 
-    def apply_rules(self):
+    def apply_rules(self) -> None:
         """Apply the rules based on neighbour_counts and redraw the cells."""
         for row in range(self.rows):
             for col in range(self.columns):
-                neighbours = self.neighbour_counts[(row, col)]
+                neighbours: int = self.neighbour_counts[(row, col)]
                 self.set_state(
                     row, col, next_state(self.cells[row][col].state, neighbours)
                 )
 
-    def evolve(self):
+    def evolve(self) -> "Grid":
         """Move the grid one generation on and return it."""
         for row in range(self.rows):
             for col in range(self.columns):
-                cell = self.cells[row][col]
+                cell: Cell = self.cells[row][col]
                 self.neighbour_counts[(row, col)] = cell.count_live_neighbours(self)
         self.apply_rules()
         return self
 
-    def on_click(self, event):
+    def on_click(self, event: tk.Event) -> None:
         """Toggle the state of the clicked cell."""
-        row = event.y // self.cell_size
-        col = event.x // self.cell_size
+        row: int = event.y // self.cell_size
+        col: int = event.x // self.cell_size
         if 0 <= row < self.rows and 0 <= col < self.columns:
             self.set_state(row, col, 1 - self.cells[row][col].state)
 
 
-def draw_grid(canvas, grid):
+def draw_grid(canvas: tk.Canvas, grid: Grid) -> None:
     """Draw the whole grid on the canvas and attach the canvas to it."""
     canvas.delete("all")
     # + 1 pixel to show the lines of the right and bottom edges

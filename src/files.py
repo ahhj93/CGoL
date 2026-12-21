@@ -8,7 +8,7 @@ from grid import Grid
 from settings import CELL_SIZE, GRID_WIDTH
 
 
-def load_grid(filename):
+def load_grid(filename: str) -> Grid:
     """Read a square grid from a text file.
 
     Args:
@@ -23,18 +23,17 @@ def load_grid(filename):
     """
     try:
         with open(filename, encoding="utf-8-sig") as file:
-            numbers = [
+            numbers: list[list[int]] = [
                 [int(word) for word in line.split()] for line in file if line.strip()
             ]
     except ValueError:
         raise ValueError("the file must contain only whole numbers")
     if not numbers or len(numbers[0]) != 1:
         raise ValueError("the first line must contain the size of the grid")
-    size = numbers[0][0]
+    size: int = numbers[0][0]
     if not 1 <= size <= GRID_WIDTH:
         raise ValueError(f"the size must be between 1 and {GRID_WIDTH}")
-    positions = numbers[1:]
-    for position in positions:
+    for position in numbers[1:]:
         if len(position) != 2 or not all(0 <= n < size for n in position):
             raise ValueError(
                 f"invalid position: {' '.join(map(str, position))} "
@@ -42,13 +41,13 @@ def load_grid(filename):
             )
 
     # Cells keep their normal size, or shrink if the grid does not fit
-    cell_size = min(CELL_SIZE, GRID_WIDTH // size)
-    grid = Grid(size * cell_size, size * cell_size, cell_size)
-    grid.place_pattern(positions)
+    cell_size: int = min(CELL_SIZE, GRID_WIDTH // size)
+    grid: Grid = Grid(size * cell_size, size * cell_size, cell_size)
+    grid.place_pattern([(row, col) for row, col in numbers[1:]])
     return grid
 
 
-def save_grid(grid, filename):
+def save_grid(grid: Grid, filename: str) -> None:
     """Write a square grid to a text file.
 
     Args:

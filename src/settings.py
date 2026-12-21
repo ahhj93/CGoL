@@ -4,18 +4,18 @@
 # Dead = 0 / white
 
 # Number of cells
-ROWS = 25
-COLUMNS = 25
+ROWS: int = 25
+COLUMNS: int = 25
 # Sizes in pixels
-CELL_SIZE = 20
-GRID_WIDTH = COLUMNS * CELL_SIZE
-GRID_HEIGHT = ROWS * CELL_SIZE
-WINDOW_WIDTH = 600
-WINDOW_HEIGHT = 600
+CELL_SIZE: int = 20
+GRID_WIDTH: int = COLUMNS * CELL_SIZE
+GRID_HEIGHT: int = ROWS * CELL_SIZE
+WINDOW_WIDTH: int = 600
+WINDOW_HEIGHT: int = 600
 # Colours of the cells
-ALIVE_COLOUR = "red"
-DEAD_COLOUR = "white"
+ALIVE_COLOUR: str = "red"
+DEAD_COLOUR: str = "white"
 # Delay between two generations, in milliseconds
-DELAY_MS = 500
-MIN_DELAY_MS = 100
-MAX_DELAY_MS = 2000
+DELAY_MS: int = 500
+MIN_DELAY_MS: int = 100
+MAX_DELAY_MS: int = 2000
