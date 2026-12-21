@@ -70,4 +70,4 @@ fixed stuff
 
 - One commit = one coherent change. Avoid mixing a fix and a refactor in the same commit.
 - Keep the description under about 72 characters.
-- Check that the program still starts (`python main.py`) before pushing.
+- Check that the program still starts (`python src/main.py`) before pushing.

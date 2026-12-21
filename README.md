@@ -18,7 +18,7 @@ You need Python 3 with Tkinter. There is nothing else to install. Tkinter comes 
 ```
 git clone https://github.com/ahhj93/CGoL.git
 cd CGoL
-python main.py
+python src/main.py
 ```
 
 The window opens on an empty 25 × 25 grid. Click a few cells, or pick a pattern from the `Patterns` menu, then click `Start`.
@@ -26,7 +26,7 @@ The window opens on an empty 25 × 25 grid. Click a few cells, or pick a pattern
 There is also a console version, without the graphical interface. It prints the first generations of a blinker as 0s and 1s:
 
 ```
-python main.py console
+python src/main.py console
 ```
 
 ## Controls
@@ -75,7 +75,7 @@ Cells shrink when a loaded grid is larger than 25 × 25, so that it still fits i
 
 ## Configuration
 
-The main settings are constants at the top of [main.py](main.py):
+The main settings are constants at the top of [src/settings.py](src/settings.py):
 
 | Constant                        | Default        | Meaning                                  |
 |---------------------------------|----------------|------------------------------------------|
@@ -89,13 +89,18 @@ The window does not grow with the grid: if you make the grid bigger, increase th
 
 ## Code overview
 
-Everything is in `main.py`, in three parts:
+The code is in the `src` folder:
 
-1. **Console version**: functions working on a table of 0s and 1s, such as `count_live_neighbours`, `evolve` and `print_grid`.
-2. **Graphical version**: the `Cell` class (one cell: its state, position and drawing) and the `Grid` class (the whole grid: its evolution and mouse clicks).
-3. **Files**: `load_grid` and `save_grid`.
-
-`main` builds the window and connects the buttons and menus.
+| File          | Contents                                                                                      |
+|---------------|-----------------------------------------------------------------------------------------------|
+| `main.py`     | Entry point: starts the graphical or the console version                                      |
+| `settings.py` | Constants: grid size, colours, delays                                                         |
+| `patterns.py` | Ready-made patterns, and `centre_pattern` to place them                                       |
+| `rules.py`    | `next_state`: the rules of the game, shared by both versions                                  |
+| `console.py`  | Console version: functions working on a table of 0s and 1s, such as `evolve` and `print_grid` |
+| `grid.py`     | The `Cell` and `Grid` classes, and `draw_grid`                                                |
+| `files.py`    | `load_grid` and `save_grid`                                                                   |
+| `gui.py`      | The window, its buttons and its menus                                                         |
 
 ## Contributing
 
