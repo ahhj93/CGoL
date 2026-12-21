@@ -95,6 +95,14 @@ The code is in the `src` folder:
 | `files.py`    | `load_grid` and `save_grid`                             |
 | `gui.py`      | The window, its buttons and its menus                   |
 
+## Checks
+
+The [Checks](.github/workflows/checks.yml) workflow runs after each push. It checks the types with mypy, runs the tests in the `tests` folder and makes sure that the window opens. To run the tests yourself:
+
+```
+python -m unittest discover tests
+```
+
 ## Building the executables
 
 The [Build executables](.github/workflows/build.yml) workflow builds the game for the platforms below. The result runs without Python.
