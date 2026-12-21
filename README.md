@@ -95,6 +95,26 @@ The code is in the `src` folder:
 | `files.py`    | `load_grid` and `save_grid`                             |
 | `gui.py`      | The window, its buttons and its menus                   |
 
+## Building the executables
+
+The [Build executables](.github/workflows/build.yml) workflow builds the game for the platforms below. The result runs without Python.
+
+| System  | Processors                              |
+|---------|-----------------------------------------|
+| Windows | 64-bit (x64), 32-bit (x86), ARM (arm64) |
+| Linux   | 64-bit (x64), 32-bit (x86), ARM (arm64) |
+| macOS   | Apple silicon (arm64), Intel (x64)      |
+
+- **To test a build**: start the workflow from the `Actions` tab on GitHub, then download the files at the bottom of the run page.
+- **To publish a version**: push a tag starting with `v`. The files are added to a new release.
+
+```
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The executables are not signed, so Windows and macOS may show a warning the first time you open them.
+
 ## Contributing
 
 Commits follow Conventional Commits, in English. See [CONTRIBUTING.md](CONTRIBUTING.md).
