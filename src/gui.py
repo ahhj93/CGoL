@@ -7,7 +7,7 @@ from tkinter import filedialog, messagebox
 
 from files import load_grid, save_grid
 from grid import Grid, draw_grid
-from patterns import PATTERNS
+from patterns import PATTERNS, centre_pattern, pattern_around
 from settings import (
     CELL_SIZE,
     DELAY_MS,
@@ -15,6 +15,7 @@ from settings import (
     GRID_WIDTH,
     MAX_DELAY_MS,
     MIN_DELAY_MS,
+    PREVIEW_COLOUR,
     WINDOW_HEIGHT,
     WINDOW_WIDTH,
 )
@@ -86,6 +87,8 @@ def main() -> None:
     delay_ms: int = DELAY_MS
     # Id of the next scheduled call to loop, None when stopped
     next_loop: str | None = None
+    # Pattern waiting to be placed with a click, None if there is none
+    chosen_pattern: list[tuple[int, int]] | None = None
 
     def show_live_count() -> None:
         """Show the number of live cells."""
@@ -166,15 +169,49 @@ def main() -> None:
         grid.clear()
         set_generation(0)
 
+    def show_preview(positions: list[tuple[int, int]]) -> None:
+        """Show where the chosen pattern would be placed."""
+        canvas.delete("preview")
+        size: int = grid.cell_size
+        # On very small cells, a gray outline would hide the colour
+        outline: str = "gray" if size > 3 else PREVIEW_COLOUR
+        for row, col in positions:
+            canvas.create_rectangle(
+                col * size,
+                row * size,
+                (col + 1) * size,
+                (row + 1) * size,
+                fill=PREVIEW_COLOUR,
+                outline=outline,
+                tags="preview",
+            )
+
     def choose_pattern(name: str) -> None:
-        """Replace the grid with a pattern, or show an error if it is too large."""
+        """Get a pattern ready to place, or show an error if it is too large."""
+        nonlocal chosen_pattern
         stop()
         try:
-            grid.load_pattern(name)
+            positions: list[tuple[int, int]] = centre_pattern(
+                PATTERNS[name], grid.rows, grid.columns
+            )
         except ValueError as error:
             messagebox.showerror("Cannot place pattern", f"{name}: {error}.")
             return
-        set_generation(0)
+        chosen_pattern = PATTERNS[name]
+        show_preview(positions)
+
+    def forget_pattern(_: tk.Event | None = None) -> None:
+        """Give up placing the chosen pattern."""
+        nonlocal chosen_pattern
+        chosen_pattern = None
+        canvas.delete("preview")
+
+    def pattern_under(event: tk.Event) -> list[tuple[int, int]]:
+        """Return the positions of the chosen pattern, if any, around the mouse."""
+        if chosen_pattern is None:
+            return []
+        cell: tuple[int, int] = (event.y // grid.cell_size, event.x // grid.cell_size)
+        return pattern_around(chosen_pattern, cell, grid.rows, grid.columns)
 
     def load() -> None:
         """Ask for a file and show the grid it contains."""
@@ -190,6 +227,7 @@ def main() -> None:
         except (OSError, ValueError) as error:
             messagebox.showerror("Cannot load grid", str(error))
             return
+        forget_pattern()
         draw_grid(canvas, grid)
         set_generation(0)
 
@@ -215,10 +253,20 @@ def main() -> None:
         delay_ms = int(delay_scale.get())
 
     def click(event: tk.Event) -> None:
-        """Stop the simulation and toggle the clicked cell."""
+        """Stop the simulation, then place the chosen pattern or toggle a cell."""
         stop()
-        grid.on_click(event)
+        if chosen_pattern is None:
+            grid.on_click(event)
+        else:
+            grid.add_cells(pattern_under(event))
+            forget_pattern()
         show_live_count()
+
+    def move(event: tk.Event) -> None:
+        """Make the preview of the chosen pattern follow the mouse."""
+        positions: list[tuple[int, int]] = pattern_under(event)
+        if positions:
+            show_preview(positions)
 
     def drag(event: tk.Event) -> None:
         """Stop the simulation and draw the cells under the mouse."""
@@ -244,6 +292,8 @@ def main() -> None:
     window.config(menu=menu_bar)
 
     # Connect the controls to the functions above
+    canvas.bind("<Motion>", move)
+    window.bind("<Escape>", forget_pattern)
     canvas.bind("<Button-1>", click)
     canvas.bind("<B1-Motion>", drag)
     canvas.bind("<ButtonRelease-1>", release)

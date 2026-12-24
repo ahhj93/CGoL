@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from files import load_grid, save_grid
 from grid import Grid
-from patterns import PATTERNS, centre_pattern
+from patterns import PATTERNS, centre_pattern, pattern_around
 from rules import next_state
 
 
@@ -73,6 +73,25 @@ class GridTest(unittest.TestCase):
     def test_pattern_larger_than_the_grid_is_refused(self) -> None:
         with self.assertRaises(ValueError):
             centre_pattern(PATTERNS["Pulsar"], 5, 5)
+        with self.assertRaises(ValueError):
+            pattern_around(PATTERNS["Pulsar"], (2, 2), 5, 5)
+
+    def test_pattern_is_placed_around_a_cell(self) -> None:
+        self.assertEqual(
+            pattern_around(PATTERNS["Blinker"], (4, 7), 25, 25), [(4, 6), (4, 7), (4, 8)]
+        )
+
+    def test_pattern_stays_whole_near_the_edges(self) -> None:
+        glider: list[tuple[int, int]] = PATTERNS["Glider"]
+        corner: list[tuple[int, int]] = [(row + 7, col + 7) for row, col in glider]
+        self.assertEqual(pattern_around(glider, (-1, 0), 10, 10), glider)
+        self.assertEqual(pattern_around(glider, (9, 10), 10, 10), corner)
+
+    def test_added_cells_leave_the_others_unchanged(self) -> None:
+        grid: Grid = Grid(100, 100, 20)
+        grid.place_pattern([(0, 0), (1, 1)])
+        grid.add_cells([(1, 1), (2, 2), (9, 9)])
+        self.assertEqual(grid.live_positions(), [(0, 0), (1, 1), (2, 2)])
 
     def test_live_count_follows_the_grid(self) -> None:
         grid: Grid = Grid(500, 500, 20).load_pattern("Hexomino")
