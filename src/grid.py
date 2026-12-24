@@ -1,10 +1,11 @@
 """Cells and grid of the game."""
 
 import tkinter as tk
+from collections import deque
 
 from patterns import PATTERNS, centre_pattern
 from rules import next_state
-from settings import ALIVE_COLOUR, DEAD_COLOUR
+from settings import ALIVE_COLOUR, DEAD_COLOUR, HISTORY_SIZE
 
 
 class Cell:
@@ -83,6 +84,7 @@ class Grid:
         last_drawn: (row, column) of the last cell drawn with the mouse, None
             when the button is not pressed.
         drawn_state: State given to the cells drawn with the mouse.
+        history: Snapshots of the previous generations, the latest one last.
     """
 
     def __init__(self, width: int, height: int, cell_size: int) -> None:
@@ -110,6 +112,8 @@ class Grid:
         self.live_count: int = 0
         self.last_drawn: tuple[int, int] | None = None
         self.drawn_state: int = 1
+        # When it is full, the oldest snapshot is dropped
+        self.history: deque[bytes] = deque(maxlen=HISTORY_SIZE)
 
     def set_state(self, row: int, col: int, state: int) -> None:
         """Change the state of a cell, update its colour and redraw it."""
@@ -163,6 +167,10 @@ class Grid:
             if self.cells[row][col].state == 1
         ]
 
+    def snapshot(self) -> bytes:
+        """Return the state of every cell, row by row, in a compact form."""
+        return bytes(cell.state for row in self.cells for cell in row)
+
     def apply_rules(self) -> None:
         """Apply the rules based on neighbour_counts and redraw the cells."""
         for row in range(self.rows):
@@ -174,12 +182,26 @@ class Grid:
 
     def evolve(self) -> "Grid":
         """Move the grid one generation on and return it."""
+        self.history.append(self.snapshot())
         for row in range(self.rows):
             for col in range(self.columns):
                 cell: Cell = self.cells[row][col]
                 self.neighbour_counts[(row, col)] = cell.count_live_neighbours(self)
         self.apply_rules()
         return self
+
+    def go_back(self) -> bool:
+        """Return to the previous generation.
+
+        Returns:
+            False if there is no earlier generation in the history.
+        """
+        if not self.history:
+            return False
+        previous: bytes = self.history.pop()
+        for index, state in enumerate(previous):
+            self.set_state(index // self.columns, index % self.columns, state)
+        return True
 
     def on_click(self, event: tk.Event) -> None:
         """Toggle the state of the clicked cell."""

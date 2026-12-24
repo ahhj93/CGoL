@@ -31,6 +31,7 @@ The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse 
 | Drag the mouse  | Draws live cells, or erases them if you start on a live cell      |
 | `Start`         | Runs the simulation until you stop it                             |
 | `Stop`          | Stops the simulation                                              |
+| `Back`          | Goes back by one generation, up to 200 times                      |
 | `Step`          | Advances by one generation                                        |
 | `Reset`         | Goes back to the starting grid (generation 0)                     |
 | `Random`        | Fills the grid at random, with about half the cells alive         |
@@ -41,6 +42,7 @@ The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse 
 | `File` menu     | Loads a grid from a file (`Load...`) or saves it (`Save...`)      |
 | Space bar       | Starts the simulation, or stops it if it is running               |
 | Right arrow     | Does the same as `Step`                                           |
+| Left arrow      | Does the same as `Back`                                           |
 
 Everything except `Start` and the delay slider also stops the simulation.
 
@@ -83,6 +85,7 @@ The main settings are constants at the top of [src/settings.py](src/settings.py)
 | `WINDOW_WIDTH`, `WINDOW_HEIGHT` | 600, 600       | Window size in pixels                    |
 | `ALIVE_COLOUR`, `DEAD_COLOUR`   | `red`, `white` | Colours of live and dead cells           |
 | `DELAY_MS`                      | 500            | Default delay between generations, in ms |
+| `HISTORY_SIZE`                  | 200            | Number of generations you can go back    |
 
 The window does not grow with the grid: if you make the grid bigger, increase the window size too. Only square grids can be saved to a file.
 
