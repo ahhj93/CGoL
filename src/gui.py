@@ -5,6 +5,7 @@ import tkinter as tk
 from functools import partial
 from tkinter import filedialog, messagebox
 
+from cycles import CycleDetector
 from files import load_grid, save_grid
 from grid import Grid, draw_grid
 from patterns import PATTERNS, centre_pattern, pattern_around
@@ -86,6 +87,8 @@ def main() -> None:
     grid: Grid = Grid(GRID_WIDTH, GRID_HEIGHT, CELL_SIZE)
     # Live cells at generation 0, for "Reset"
     starting_cells: list[tuple[int, int]] = []
+    # Finds out when the grid is stable or repeats itself
+    detector: CycleDetector = CycleDetector()
     generation: int = 0
     delay_ms: int = DELAY_MS
     # Id of the next scheduled call to loop, None when stopped
@@ -104,19 +107,34 @@ def main() -> None:
         label_generation.config(text=f"Generation: {generation}")
         show_live_count()
 
-    def advance() -> None:
-        """Move one generation on, saving the starting grid if needed."""
+    def advance() -> bool:
+        """Move one generation on, saving the starting grid if needed.
+
+        Returns:
+            True if the grid has just become stable or started a cycle.
+        """
         nonlocal starting_cells
         if generation == 0:
             starting_cells = grid.live_positions()
+            detector.clear()
+        before: bytes = grid.snapshot()
         grid.evolve()
         set_generation(generation + 1)
+        cycle: int = detector.add_generation(before, grid.snapshot())
+        if cycle == 0:
+            return False
+        message: str = "Stable" if cycle == 1 else f"Cycle of {cycle}"
+        # The next change of the grid erases this message
+        label_live.config(text=f"Live cells: {grid.live_count}\n{message}")
+        return True
 
     def loop() -> None:
-        """Advance, then schedule the next generation."""
+        """Advance, then schedule the next generation unless a cycle is found."""
         nonlocal next_loop
-        advance()
-        next_loop = window.after(delay_ms, loop)
+        if advance():
+            next_loop = None
+        else:
+            next_loop = window.after(delay_ms, loop)
 
     def start() -> None:
         """Start the simulation unless it is already running."""
