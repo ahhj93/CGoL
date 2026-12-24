@@ -29,7 +29,7 @@ The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse 
 |-----------------|-------------------------------------------------------------------|
 | Click on a cell | Switches it between alive (red) and dead (white)                  |
 | Drag the mouse  | Draws live cells, or erases them if you start on a live cell      |
-| `Start`         | Runs the simulation until you stop it                             |
+| `Start`         | Runs the simulation until you stop it or the grid repeats itself  |
 | `Stop`          | Stops the simulation                                              |
 | `Step`          | Advances by one generation                                        |
 | `Reset`         | Goes back to the starting grid (generation 0)                     |
@@ -45,6 +45,8 @@ The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse 
 Everything except `Start` and the delay slider also stops the simulation.
 
 The window also shows the generation number and the number of live cells.
+
+The simulation stops by itself when the grid no longer changes (`Stable`) or repeats itself (for example `Cycle of 2`), for cycles of up to 60 generations. Click `Start` again to keep watching it.
 
 ### Patterns
 
@@ -97,6 +99,7 @@ The code is in the `src` folder:
 | `patterns.py` | Ready-made patterns, and `centre_pattern` to place them |
 | `rules.py`    | `next_state`: the rules of the game                     |
 | `grid.py`     | The `Cell` and `Grid` classes, and `draw_grid`          |
+| `cycles.py`   | `CycleDetector`: finds stable grids and cycles          |
 | `files.py`    | `load_grid` and `save_grid`                             |
 | `gui.py`      | The window, its buttons and its menus                   |
 

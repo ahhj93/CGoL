@@ -163,6 +163,10 @@ class Grid:
             if self.cells[row][col].state == 1
         ]
 
+    def snapshot(self) -> bytes:
+        """Return the state of every cell, row by row, in a compact form."""
+        return bytes(cell.state for row in self.cells for cell in row)
+
     def apply_rules(self) -> None:
         """Apply the rules based on neighbour_counts and redraw the cells."""
         for row in range(self.rows):

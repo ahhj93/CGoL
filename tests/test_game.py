@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
+from cycles import LONGEST_CYCLE, CycleDetector
 from files import load_grid, save_grid
 from grid import Grid
 from patterns import PATTERNS, centre_pattern
@@ -116,6 +117,49 @@ class MouseTest(unittest.TestCase):
         self.grid.on_release(mouse_event(0, 0))
         self.grid.on_drag(mouse_event(0, 4))
         self.assertEqual(self.grid.live_positions(), [(0, 0)])
+
+
+class CyclesTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.detector: CycleDetector = CycleDetector()
+
+    def evolve(self, grid: Grid, generations: int) -> list[int]:
+        """Return what the detector answers for each generation."""
+        answers: list[int] = []
+        for _ in range(generations):
+            before: bytes = grid.snapshot()
+            grid.evolve()
+            answers.append(self.detector.add_generation(before, grid.snapshot()))
+        return answers
+
+    def test_cycle_is_reported_once(self) -> None:
+        periods: dict[str, int] = {"Block": 1, "Toad": 2, "Pentadecathlon": 15}
+        for name, period in periods.items():
+            with self.subTest(pattern=name):
+                self.detector.clear()
+                grid: Grid = Grid(500, 500, 20).load_pattern(name)
+                expected: list[int] = [0] * (period - 1) + [period] + [0] * 20
+                self.assertEqual(self.evolve(grid, period + 20), expected)
+
+    def test_hexomino_becomes_stable(self) -> None:
+        grid: Grid = Grid(500, 500, 20).load_pattern("Hexomino")
+        self.assertEqual(self.evolve(grid, 6), [0, 0, 0, 0, 1, 0])
+
+    def test_moving_glider_is_not_a_cycle(self) -> None:
+        grid: Grid = Grid(500, 500, 20).load_pattern("Glider")
+        self.assertEqual(self.evolve(grid, 30), [0] * 30)
+
+    def test_change_made_by_hand_starts_the_search_again(self) -> None:
+        grid: Grid = Grid(500, 500, 20).load_pattern("Block")
+        self.assertEqual(self.evolve(grid, 2), [1, 0])
+        grid.load_pattern("Blinker")
+        self.assertEqual(self.evolve(grid, 3), [0, 2, 0])
+
+    def test_number_of_states_is_limited(self) -> None:
+        for number in range(LONGEST_CYCLE + 5):
+            state: bytes = number.to_bytes(2, "big")
+            self.detector.add_generation(state, (number + 1).to_bytes(2, "big"))
+        self.assertEqual(len(self.detector.states), LONGEST_CYCLE)
 
 
 class FilesTest(unittest.TestCase):
