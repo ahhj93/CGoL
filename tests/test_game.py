@@ -5,6 +5,7 @@ Run "python -m unittest discover tests" from the project folder.
 
 import sys
 import tempfile
+import tkinter as tk
 import unittest
 from pathlib import Path
 
@@ -23,6 +24,14 @@ def evolve_pattern(name: str, generations: int) -> tuple[Grid, set[tuple[int, in
     for _ in range(generations):
         grid.evolve()
     return grid, start
+
+
+def mouse_event(row: int, col: int) -> tk.Event:
+    """Return a mouse event in the middle of a 20-pixel cell."""
+    event: tk.Event = tk.Event()
+    event.x = col * 20 + 10
+    event.y = row * 20 + 10
+    return event
 
 
 class RulesTest(unittest.TestCase):
@@ -64,6 +73,40 @@ class GridTest(unittest.TestCase):
     def test_pattern_larger_than_the_grid_is_refused(self) -> None:
         with self.assertRaises(ValueError):
             centre_pattern(PATTERNS["Pulsar"], 5, 5)
+
+
+class MouseTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.grid: Grid = Grid(100, 100, 20)
+
+    def test_click_toggles_a_cell(self) -> None:
+        self.grid.on_click(mouse_event(1, 2))
+        self.assertEqual(self.grid.live_positions(), [(1, 2)])
+        self.grid.on_click(mouse_event(1, 2))
+        self.assertEqual(self.grid.live_positions(), [])
+
+    def test_fast_drag_draws_a_line_without_gaps(self) -> None:
+        self.grid.on_click(mouse_event(0, 0))
+        self.grid.on_drag(mouse_event(4, 4))
+        self.assertEqual(self.grid.live_positions(), [(n, n) for n in range(5)])
+
+    def test_drag_from_a_live_cell_erases(self) -> None:
+        self.grid.place_pattern([(2, 0), (2, 1), (2, 3)])
+        self.grid.on_click(mouse_event(2, 0))
+        self.grid.on_drag(mouse_event(2, 4))
+        self.assertEqual(self.grid.live_positions(), [])
+
+    def test_drag_can_leave_the_grid(self) -> None:
+        self.grid.on_click(mouse_event(0, 1))
+        self.grid.on_drag(mouse_event(-3, 1))
+        self.grid.on_drag(mouse_event(0, 3))
+        self.assertEqual(self.grid.live_positions(), [(0, 1), (0, 3)])
+
+    def test_drag_after_release_does_nothing(self) -> None:
+        self.grid.on_click(mouse_event(0, 0))
+        self.grid.on_release(mouse_event(0, 0))
+        self.grid.on_drag(mouse_event(0, 4))
+        self.assertEqual(self.grid.live_positions(), [(0, 0)])
 
 
 class FilesTest(unittest.TestCase):

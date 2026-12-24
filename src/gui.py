@@ -195,6 +195,15 @@ def main() -> None:
         stop()
         grid.on_click(event)
 
+    def drag(event: tk.Event) -> None:
+        """Stop the simulation and draw the cells under the mouse."""
+        stop()
+        grid.on_drag(event)
+
+    def release(event: tk.Event) -> None:
+        """Stop drawing."""
+        grid.on_release(event)
+
     # Menus
     menu_bar: tk.Menu = tk.Menu(window)
     file_menu: tk.Menu = tk.Menu(menu_bar, tearoff=False)
@@ -210,6 +219,8 @@ def main() -> None:
 
     # Connect the controls to the functions above
     canvas.bind("<Button-1>", click)
+    canvas.bind("<B1-Motion>", drag)
+    canvas.bind("<ButtonRelease-1>", release)
     btn_start.config(command=start)
     btn_stop.config(command=stop)
     btn_step.config(command=step)

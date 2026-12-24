@@ -79,6 +79,9 @@ class Grid:
         cells: Table of Cell objects, indexed by row then column.
         neighbour_counts: Number of live neighbours of each (row, column).
         colours: Colour of each (row, column).
+        last_drawn: (row, column) of the last cell drawn with the mouse, None
+            when the button is not pressed.
+        drawn_state: State given to the cells drawn with the mouse.
     """
 
     def __init__(self, width: int, height: int, cell_size: int) -> None:
@@ -103,6 +106,8 @@ class Grid:
             for col in range(self.columns):
                 self.neighbour_counts[(row, col)] = 0
                 self.colours[(row, col)] = self.cells[row][col].colour()
+        self.last_drawn: tuple[int, int] | None = None
+        self.drawn_state: int = 1
 
     def set_state(self, row: int, col: int, state: int) -> None:
         """Change the state of a cell, update its colour and redraw it."""
@@ -178,7 +183,29 @@ class Grid:
         row: int = event.y // self.cell_size
         col: int = event.x // self.cell_size
         if 0 <= row < self.rows and 0 <= col < self.columns:
-            self.set_state(row, col, 1 - self.cells[row][col].state)
+            self.drawn_state = 1 - self.cells[row][col].state
+            self.set_state(row, col, self.drawn_state)
+            self.last_drawn = (row, col)
+
+    def on_drag(self, event: tk.Event) -> None:
+        """Give the new state of the clicked cell to the cells under the mouse."""
+        if self.last_drawn is None:
+            return
+        last_row, last_col = self.last_drawn
+        row: int = event.y // self.cell_size
+        col: int = event.x // self.cell_size
+        # A fast mouse skips cells: draw the whole line since the last one
+        steps: int = max(abs(row - last_row), abs(col - last_col))
+        for i in range(1, steps + 1):
+            line_row: int = last_row + round((row - last_row) * i / steps)
+            line_col: int = last_col + round((col - last_col) * i / steps)
+            if 0 <= line_row < self.rows and 0 <= line_col < self.columns:
+                self.set_state(line_row, line_col, self.drawn_state)
+        self.last_drawn = (row, col)
+
+    def on_release(self, _: tk.Event) -> None:
+        """Stop drawing when the mouse button is released."""
+        self.last_drawn = None
 
 
 def draw_grid(canvas: tk.Canvas, grid: Grid) -> None:
