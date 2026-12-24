@@ -79,6 +79,7 @@ class Grid:
         cells: Table of Cell objects, indexed by row then column.
         neighbour_counts: Number of live neighbours of each (row, column).
         colours: Colour of each (row, column).
+        live_count: Number of live cells.
         last_drawn: (row, column) of the last cell drawn with the mouse, None
             when the button is not pressed.
         drawn_state: State given to the cells drawn with the mouse.
@@ -106,6 +107,7 @@ class Grid:
             for col in range(self.columns):
                 self.neighbour_counts[(row, col)] = 0
                 self.colours[(row, col)] = self.cells[row][col].colour()
+        self.live_count: int = 0
         self.last_drawn: tuple[int, int] | None = None
         self.drawn_state: int = 1
 
@@ -114,6 +116,7 @@ class Grid:
         cell: Cell = self.cells[row][col]
         if cell.state != state:
             cell.state = state
+            self.live_count += 1 if state == 1 else -1
             self.colours[(row, col)] = cell.colour()
             if self.canvas is not None:
                 cell.draw(self.canvas)

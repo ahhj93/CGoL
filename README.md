@@ -44,6 +44,8 @@ The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse 
 
 Everything except `Start` and the delay slider also stops the simulation.
 
+The window also shows the generation number and the number of live cells.
+
 ### Patterns
 
 | Type        | Patterns in the `Patterns` menu                                         |
