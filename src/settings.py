@@ -21,3 +21,5 @@ PREVIEW_COLOUR: str = "orange"
 DELAY_MS: int = 500
 MIN_DELAY_MS: int = 100
 MAX_DELAY_MS: int = 2000
+# Number of generations that you can go back
+HISTORY_SIZE: int = 200

@@ -15,6 +15,7 @@ from files import load_grid, save_grid
 from grid import Grid
 from patterns import PATTERNS, centre_pattern, pattern_around
 from rules import next_state
+from settings import HISTORY_SIZE
 
 
 def evolve_pattern(name: str, generations: int) -> tuple[Grid, set[tuple[int, int]]]:
@@ -101,6 +102,23 @@ class GridTest(unittest.TestCase):
             grid.evolve()
         grid.clear()
         self.assertEqual(grid.live_count, 0)
+
+    def test_going_back_returns_to_each_generation(self) -> None:
+        grid: Grid = Grid(500, 500, 20).load_pattern("Hexomino")
+        generations: list[list[tuple[int, int]]] = []
+        for _ in range(5):
+            generations.append(grid.live_positions())
+            grid.evolve()
+        for expected in reversed(generations):
+            self.assertTrue(grid.go_back())
+            self.assertEqual(grid.live_positions(), expected)
+        self.assertFalse(grid.go_back())
+
+    def test_history_keeps_the_latest_generations(self) -> None:
+        grid: Grid = Grid(60, 60, 20)
+        for _ in range(HISTORY_SIZE + 5):
+            grid.evolve()
+        self.assertEqual(len(grid.history), HISTORY_SIZE)
 
 
 class MouseTest(unittest.TestCase):

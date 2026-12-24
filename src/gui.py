@@ -31,28 +31,31 @@ def main() -> None:
     controls: tk.Frame = tk.Frame(window)
     controls.pack(side=tk.TOP, pady=6)
 
-    btn_start: tk.Button = tk.Button(controls, text="Start", width=8)
-    btn_start.pack(side=tk.LEFT, padx=4)
+    btn_start: tk.Button = tk.Button(controls, text="Start", width=7)
+    btn_start.pack(side=tk.LEFT, padx=2)
 
-    btn_stop: tk.Button = tk.Button(controls, text="Stop", width=8)
-    btn_stop.pack(side=tk.LEFT, padx=4)
+    btn_stop: tk.Button = tk.Button(controls, text="Stop", width=7)
+    btn_stop.pack(side=tk.LEFT, padx=2)
 
-    btn_step: tk.Button = tk.Button(controls, text="Step", width=8)
-    btn_step.pack(side=tk.LEFT, padx=4)
+    btn_back: tk.Button = tk.Button(controls, text="Back", width=7)
+    btn_back.pack(side=tk.LEFT, padx=2)
 
-    btn_reset: tk.Button = tk.Button(controls, text="Reset", width=8)
-    btn_reset.pack(side=tk.LEFT, padx=4)
+    btn_step: tk.Button = tk.Button(controls, text="Step", width=7)
+    btn_step.pack(side=tk.LEFT, padx=2)
 
-    btn_random: tk.Button = tk.Button(controls, text="Random", width=8)
-    btn_random.pack(side=tk.LEFT, padx=4)
+    btn_reset: tk.Button = tk.Button(controls, text="Reset", width=7)
+    btn_reset.pack(side=tk.LEFT, padx=2)
 
-    btn_clear: tk.Button = tk.Button(controls, text="Clear", width=8)
-    btn_clear.pack(side=tk.LEFT, padx=4)
+    btn_random: tk.Button = tk.Button(controls, text="Random", width=7)
+    btn_random.pack(side=tk.LEFT, padx=2)
+
+    btn_clear: tk.Button = tk.Button(controls, text="Clear", width=7)
+    btn_clear.pack(side=tk.LEFT, padx=2)
 
     btn_quit: tk.Button = tk.Button(
-        controls, text="Quit", width=8, command=window.destroy
+        controls, text="Quit", width=7, command=window.destroy
     )
-    btn_quit.pack(side=tk.LEFT, padx=4)
+    btn_quit.pack(side=tk.LEFT, padx=2)
 
     # Generation number and delay slider
     info: tk.Frame = tk.Frame(window)
@@ -132,6 +135,12 @@ def main() -> None:
         stop()
         advance()
 
+    def step_back() -> None:
+        """Stop the simulation and go back by one generation, if possible."""
+        stop()
+        if generation > 0 and grid.go_back():
+            set_generation(generation - 1)
+
     def press_space(event: tk.Event) -> None:
         """Start the simulation, or stop it if it is running."""
         # The space bar already presses the button that has the focus
@@ -147,6 +156,11 @@ def main() -> None:
         # The arrow keys already move the slider when it has the focus
         if event.widget is not delay_scale:
             step()
+
+    def press_left(event: tk.Event) -> None:
+        """Go back by one generation."""
+        if event.widget is not delay_scale:
+            step_back()
 
     def reset_grid() -> None:
         """Go back to the starting grid (generation 0)."""
@@ -299,6 +313,7 @@ def main() -> None:
     canvas.bind("<ButtonRelease-1>", release)
     btn_start.config(command=start)
     btn_stop.config(command=stop)
+    btn_back.config(command=step_back)
     btn_step.config(command=step)
     btn_reset.config(command=reset_grid)
     btn_random.config(command=randomize_grid)
@@ -306,6 +321,7 @@ def main() -> None:
     delay_scale.config(command=update_delay)
     window.bind("<space>", press_space)
     window.bind("<Right>", press_right)
+    window.bind("<Left>", press_left)
 
     draw_grid(canvas, grid)
     window.mainloop()
