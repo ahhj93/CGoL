@@ -15,6 +15,8 @@ WINDOW_HEIGHT: int = 600
 # Colours of the cells
 ALIVE_COLOUR: str = "red"
 DEAD_COLOUR: str = "white"
+# Colour of a pattern that is not placed yet
+PREVIEW_COLOUR: str = "orange"
 # Delay between two generations, in milliseconds
 DELAY_MS: int = 500
 MIN_DELAY_MS: int = 100

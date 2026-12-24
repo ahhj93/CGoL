@@ -21,7 +21,7 @@ cd CGoL
 python src/main.py
 ```
 
-The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse to draw, or pick a pattern from the `Patterns` menu, then click `Start`.
+The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse to draw, or pick a pattern from the `Patterns` menu and click where you want it, then click `Start`.
 
 ## Controls
 
@@ -37,9 +37,10 @@ The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse 
 | `Clear`         | Clears the grid                                                   |
 | `Quit`          | Closes the window                                                 |
 | `Delay (ms)`    | Sets the time between generations, from 100 to 2000 ms            |
-| `Patterns` menu | Replaces the grid with a ready-made pattern, placed in the centre |
+| `Patterns` menu | Picks a ready-made pattern: the next click on the grid places it  |
 | `File` menu     | Loads a grid from a file (`Load...`) or saves it (`Save...`)      |
 | Space bar       | Starts the simulation, or stops it if it is running               |
+| Escape          | Gives up placing the pattern you picked                           |
 | Right arrow     | Does the same as `Step`                                           |
 
 Everything except `Start` and the delay slider also stops the simulation.
@@ -47,6 +48,8 @@ Everything except `Start` and the delay slider also stops the simulation.
 The window also shows the generation number and the number of live cells.
 
 ### Patterns
+
+The pattern you pick shows in orange and follows the mouse. The click adds it to the live cells already there, so you can place several, for example to make two gliders collide. Near the edges, it moves to stay whole.
 
 | Type        | Patterns in the `Patterns` menu                                         |
 |-------------|-------------------------------------------------------------------------|
@@ -82,6 +85,7 @@ The main settings are constants at the top of [src/settings.py](src/settings.py)
 | `CELL_SIZE`                     | 20             | Cell size in pixels                      |
 | `WINDOW_WIDTH`, `WINDOW_HEIGHT` | 600, 600       | Window size in pixels                    |
 | `ALIVE_COLOUR`, `DEAD_COLOUR`   | `red`, `white` | Colours of live and dead cells           |
+| `PREVIEW_COLOUR`                | `orange`       | Colour of a pattern not placed yet       |
 | `DELAY_MS`                      | 500            | Default delay between generations, in ms |
 
 The window does not grow with the grid: if you make the grid bigger, increase the window size too. Only square grids can be saved to a file.
@@ -94,7 +98,7 @@ The code is in the `src` folder:
 |---------------|---------------------------------------------------------|
 | `main.py`     | Entry point: opens the window                           |
 | `settings.py` | Constants: grid size, colours, delays                   |
-| `patterns.py` | Ready-made patterns, and `centre_pattern` to place them |
+| `patterns.py` | Ready-made patterns, and functions to position them     |
 | `rules.py`    | `next_state`: the rules of the game                     |
 | `grid.py`     | The `Cell` and `Grid` classes, and `draw_grid`          |
 | `files.py`    | `load_grid` and `save_grid`                             |

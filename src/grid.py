@@ -150,6 +150,15 @@ class Grid:
                 outside the grid are ignored.
         """
         self.clear()
+        self.add_cells(positions)
+
+    def add_cells(self, positions: list[tuple[int, int]]) -> None:
+        """Bring cells to life and leave the others unchanged.
+
+        Args:
+            positions: (row, column) positions of the cells. Positions
+                outside the grid are ignored.
+        """
         for row, col in positions:
             if 0 <= row < self.rows and 0 <= col < self.columns:
                 self.set_state(row, col, 1)
