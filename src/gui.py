@@ -121,6 +121,22 @@ def main() -> None:
         stop()
         advance()
 
+    def press_space(event: tk.Event) -> None:
+        """Start the simulation, or stop it if it is running."""
+        # The space bar already presses the button that has the focus
+        if isinstance(event.widget, tk.Button):
+            return
+        if next_loop is None:
+            start()
+        else:
+            stop()
+
+    def press_right(event: tk.Event) -> None:
+        """Advance by one generation."""
+        # The arrow keys already move the slider when it has the focus
+        if event.widget is not delay_scale:
+            step()
+
     def reset_grid() -> None:
         """Go back to the starting grid (generation 0)."""
         stop()
@@ -228,6 +244,8 @@ def main() -> None:
     btn_random.config(command=randomize_grid)
     btn_clear.config(command=clear_grid)
     delay_scale.config(command=update_delay)
+    window.bind("<space>", press_space)
+    window.bind("<Right>", press_right)
 
     draw_grid(canvas, grid)
     window.mainloop()

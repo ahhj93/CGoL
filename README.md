@@ -39,6 +39,8 @@ The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse 
 | `Delay (ms)`    | Sets the time between generations, from 100 to 2000 ms            |
 | `Patterns` menu | Replaces the grid with a ready-made pattern, placed in the centre |
 | `File` menu     | Loads a grid from a file (`Load...`) or saves it (`Save...`)      |
+| Space bar       | Starts the simulation, or stops it if it is running               |
+| Right arrow     | Does the same as `Step`                                           |
 
 Everything except `Start` and the delay slider also stops the simulation.
 
