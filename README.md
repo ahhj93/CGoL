@@ -21,13 +21,14 @@ cd CGoL
 python src/main.py
 ```
 
-The window opens on an empty 25 × 25 grid. Click a few cells, or pick a pattern from the `Patterns` menu, then click `Start`.
+The window opens on an empty 25 × 25 grid. Click a few cells or drag the mouse to draw, or pick a pattern from the `Patterns` menu, then click `Start`.
 
 ## Controls
 
 | Control         | Effect                                                            |
 |-----------------|-------------------------------------------------------------------|
 | Click on a cell | Switches it between alive (red) and dead (white)                  |
+| Drag the mouse  | Draws live cells, or erases them if you start on a live cell      |
 | `Start`         | Runs the simulation until you stop it                             |
 | `Stop`          | Stops the simulation                                              |
 | `Step`          | Advances by one generation                                        |
