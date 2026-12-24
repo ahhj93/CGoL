@@ -60,6 +60,9 @@ def main() -> None:
     label_generation: tk.Label = tk.Label(info, text="Generation: 0", width=18)
     label_generation.pack(side=tk.LEFT, padx=8)
 
+    label_live: tk.Label = tk.Label(info, text="Live cells: 0", width=16)
+    label_live.pack(side=tk.LEFT, padx=8)
+
     tk.Label(info, text="Delay (ms)").pack(side=tk.LEFT)
     delay_scale: tk.Scale = tk.Scale(
         info,
@@ -84,11 +87,16 @@ def main() -> None:
     # Id of the next scheduled call to loop, None when stopped
     next_loop: str | None = None
 
+    def show_live_count() -> None:
+        """Show the number of live cells."""
+        label_live.config(text=f"Live cells: {grid.live_count}")
+
     def set_generation(number: int) -> None:
-        """Change the generation number and its label."""
+        """Change the generation number and update both labels."""
         nonlocal generation
         generation = number
         label_generation.config(text=f"Generation: {generation}")
+        show_live_count()
 
     def advance() -> None:
         """Move one generation on, saving the starting grid if needed."""
@@ -210,11 +218,13 @@ def main() -> None:
         """Stop the simulation and toggle the clicked cell."""
         stop()
         grid.on_click(event)
+        show_live_count()
 
     def drag(event: tk.Event) -> None:
         """Stop the simulation and draw the cells under the mouse."""
         stop()
         grid.on_drag(event)
+        show_live_count()
 
     def release(event: tk.Event) -> None:
         """Stop drawing."""

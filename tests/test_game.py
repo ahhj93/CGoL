@@ -74,6 +74,15 @@ class GridTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             centre_pattern(PATTERNS["Pulsar"], 5, 5)
 
+    def test_live_count_follows_the_grid(self) -> None:
+        grid: Grid = Grid(500, 500, 20).load_pattern("Hexomino")
+        for generation in range(6):
+            with self.subTest(generation=generation):
+                self.assertEqual(grid.live_count, len(grid.live_positions()))
+            grid.evolve()
+        grid.clear()
+        self.assertEqual(grid.live_count, 0)
+
 
 class MouseTest(unittest.TestCase):
     def setUp(self) -> None:
